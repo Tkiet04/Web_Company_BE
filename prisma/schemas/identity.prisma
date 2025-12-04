@@ -1,0 +1,479 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["identity"]
+}
+
+model directory_service {
+  Id               BigInt    @id
+  Name             String?   @db.VarChar(100)
+  Type             String?   @db.VarChar(50)
+  ConnectionString String?   @db.VarChar(1000)
+  Domain           String?   @db.VarChar(100)
+  Status           String?   @default("ACT") @db.VarChar(5)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model users {
+  Id                     BigInt    @id
+  UserName               String    @db.VarChar(100)
+  AvatarURL              String?   @db.VarChar(500)
+  Email                  String    @db.VarChar(255)
+  Phone                  String    @db.VarChar(20)
+  DisplayName            String?   @db.VarChar(200)
+  PasswordHash           String?   @db.VarChar(500)
+  PasswordSalt           String?   @db.VarChar(255)
+  PasswordExpiredOn      DateTime? @db.Timestamp(6)
+  IsEmailConfirmed       Boolean?  @default(false)
+  IsPhoneConfirmed       Boolean?  @default(false)
+  EmailConfirmationToken String?   @db.VarChar(255)
+  PhoneConfirmationToken String?   @db.VarChar(10)
+  MustChangePassword     Boolean?  @default(false)
+  FailedLoginAttempts    Int?      @default(0)
+  Status                 String?   @default("ACT") @db.VarChar(5)
+  CreatedOn              DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy              String?   @db.VarChar(100)
+  ModifiedOn             DateTime? @db.Timestamp(6)
+  ModifiedBy             String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model audit_trail {
+  Id            BigInt    @id
+  TableName     String?   @db.VarChar(100)
+  RecordId      BigInt
+  Action        String?   @db.VarChar(20)
+  OldValues     String?
+  NewValues     String?
+  ChangedFields String?   @db.VarChar(500)
+  UserId        BigInt
+  IpAddress     String?   @db.VarChar(45)
+  UserAgent     String?   @db.VarChar(1000)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  Status        String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model code_type {
+  Id          BigInt    @id
+  Name        String?   @db.VarChar(100)
+  Description String?   @db.VarChar(255)
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  CanDelete   Boolean?  @default(false)
+  CanEdit     Boolean?  @default(false)
+  Group       String?   @db.VarChar(255)
+  Note        String?
+
+  @@schema("identity")
+}
+
+model codes {
+  Id          BigInt    @id
+  Code        String    @db.VarChar(100)
+  CodeTypeId  BigInt
+  Value       String?   @db.VarChar(255)
+  Description String?   @db.VarChar(255)
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  CanDelete   Boolean?  @default(false)
+  CanEdit     Boolean?  @default(false)
+  DisplayAs   String?   @db.VarChar(255)
+  PId         BigInt?
+  ValueType   String?   @db.VarChar(255)
+  Sequence    Int?
+
+  @@unique([CodeTypeId, Code])
+  @@schema("identity")
+}
+
+model data_job {
+  Id               BigInt    @id
+  JobType          String?   @db.VarChar(20)
+  EntityType       String?   @db.VarChar(50)
+  Status           String?   @default("PND") @db.VarChar(5)
+  FileName         String?   @unique @db.VarChar(500)
+  FilePath         String?   @db.VarChar(1000)
+  TotalRecords     Int?      @default(0)
+  ProcessedRecords Int?      @default(0)
+  SuccessRecords   Int?      @default(0)
+  FailedRecords    Int?      @default(0)
+  ErrorLog         String?
+  StartedOn        DateTime? @db.Timestamp(6)
+  CompletedOn      DateTime? @db.Timestamp(6)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model functions {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(100)
+  Code         String    @db.VarChar(100)
+  Description  String?   @db.VarChar(500)
+  Module       String?   @db.VarChar(100)
+  Category     String?   @db.VarChar(100)
+  HasMenu      Boolean?  @default(false)
+  PId          BigInt?
+  Level        Int?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  FriendlyLink String?   @db.VarChar(500)
+
+  @@schema("identity")
+}
+
+model global_setting {
+  Id           BigInt    @id
+  SettingKey   String    @unique @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  Description  String?   @db.VarChar(500)
+  Category     String?   @db.VarChar(100)
+  IsEditable   Boolean?  @default(true)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model log_file {
+  Id        BigInt    @id
+  FileName  String?   @unique @db.VarChar(255)
+  FilePath  String?   @db.VarChar(1000)
+  LogType   String?   @db.VarChar(20)
+  Period    String?   @db.VarChar(10)
+  Status    String?   @default("ACT") @db.VarChar(5)
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model module_setting {
+  Id           BigInt    @id
+  ModuleName   String?   @db.VarChar(100)
+  SettingKey   String?   @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  Description  String?   @db.VarChar(500)
+  IsEditable   Boolean?  @default(true)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+
+  @@unique([ModuleName, SettingKey])
+  @@schema("identity")
+}
+
+model notification_detail {
+  Id             BigInt    @id
+  NotificationId BigInt
+  Receiver       String?   @default("ALL") @db.VarChar(100)
+  IsRead         Boolean?  @default(false)
+  ReadOn         DateTime? @db.Timestamp(6)
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+
+  @@unique([NotificationId, Receiver])
+  @@schema("identity")
+}
+
+model notification_setting {
+  Id               BigInt    @id
+  UserId           BigInt
+  NotificationType String?   @db.VarChar(50)
+  Category         String?   @db.VarChar(100)
+  IsEnabled        Boolean?  @default(true)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+  Status           String?   @default("ACT") @db.VarChar(5)
+  SettingKey       String?   @db.VarChar(255)
+  SettingValue     String?
+
+  @@unique([UserId, NotificationType, Category])
+  @@schema("identity")
+}
+
+model notification_template {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(100)
+  Type         String?   @db.VarChar(50)
+  Subject      String?   @db.VarChar(500)
+  Body         String?   @default("")
+  IsHtml       Boolean?  @default(false)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Note         String?
+  IsDefault    Boolean?  @default(false)
+  Language     String?   @db.VarChar(10)
+  NotiCategory String?   @db.VarChar(255)
+
+  @@schema("identity")
+}
+
+model notifications {
+  Id           BigInt    @id
+  Type         String?   @db.VarChar(50)
+  Title        String?   @db.VarChar(500)
+  Message      String?
+  Priority     String?   @default("Normal") @db.VarChar(20)
+  Status       String?   @default("PND") @db.VarChar(5)
+  Sender       String?   @db.VarChar(100)
+  Receivers    Json?     @default("\"ALL\"")
+  SentOn       DateTime? @db.Timestamp(6)
+  ErrorMessage String?   @db.VarChar(1000)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  Channel      String?   @db.VarChar(255)
+
+  @@schema("identity")
+}
+
+model otp_code {
+  Id        BigInt    @id
+  UserId    BigInt
+  Code      String    @db.VarChar(10)
+  Purpose   String?   @db.VarChar(50)
+  ExpiresAt DateTime? @db.Timestamp(6)
+  UsedOn    DateTime? @db.Timestamp(6)
+  Status    String?   @default("ACT") @db.VarChar(5)
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model push_subscription {
+  Id         BigInt    @id
+  UserId     BigInt
+  Endpoint   String    @unique @db.VarChar(1000)
+  P256dhKey  String?   @db.VarChar(500)
+  AuthKey    String?   @db.VarChar(500)
+  DeviceType String?   @db.VarChar(50)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model role_function {
+  Id         BigInt    @id
+  RoleId     BigInt
+  FunctionId BigInt
+  TableName  String?   @db.VarChar(100)
+  Create     Boolean?  @default(false)
+  Read       Boolean?  @default(false)
+  Update     Boolean?  @default(false)
+  Delete     Boolean?  @default(false)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@unique([RoleId, FunctionId, TableName])
+  @@schema("identity")
+}
+
+model roles {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(100)
+  Description  String?   @db.VarChar(500)
+  IsSystemRole Boolean?  @default(false)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model system_log {
+  Id             BigInt    @id
+  Level          String?   @db.VarChar(20)
+  Message        String?
+  Source         String?   @db.VarChar(200)
+  UserId         BigInt
+  IpAddress      String?   @db.VarChar(45)
+  UserAgent      String?   @db.VarChar(1000)
+  AdditionalData String?
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  Status         String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model user_authenticator {
+  Id                BigInt    @id
+  UserId            BigInt
+  AuthenticatorType String    @db.VarChar(50)
+  SecretKey         String    @db.VarChar(500)
+  PairKey           String    @db.VarChar(500)
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  LastUsedOn        DateTime? @db.Timestamp(6)
+
+  @@unique([UserId, AuthenticatorType])
+  @@schema("identity")
+}
+
+model user_device {
+  Id         BigInt    @id
+  UserId     BigInt
+  DeviceId   String?   @db.VarChar(100)
+  DeviceType String?   @db.VarChar(50)
+  AppName    String?   @db.VarChar(100)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model user_directory {
+  Id                 BigInt    @id
+  UserId             BigInt
+  DirectoryServiceId BigInt
+  ExternalUserId     String    @db.VarChar(255)
+  CreatedOn          DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy          String?   @db.VarChar(100)
+  Status             String?   @default("ACT") @db.VarChar(5)
+
+  @@unique([DirectoryServiceId, ExternalUserId])
+  @@schema("identity")
+}
+
+model user_hierarchy {
+  Id           BigInt    @id
+  UserId       BigInt
+  ParentUserId BigInt?
+  Level        Int?      @default(0)
+  Path         String?   @db.VarChar(1000)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model user_reset_token {
+  Id        BigInt    @id
+  UserId    BigInt
+  Token     String    @unique @db.VarChar(500)
+  ExpiresAt DateTime? @db.Timestamp(6)
+  UsedOn    DateTime? @db.Timestamp(6)
+  Status    String?   @default("ACT") @db.VarChar(5)
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model user_role {
+  Id         BigInt    @id
+  UserId     BigInt
+  RoleId     BigInt
+  ExpiresAt  DateTime? @db.Timestamp(6)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@unique([UserId, RoleId])
+  @@schema("identity")
+}
+
+model user_session {
+  Id             BigInt    @id
+  UserId         BigInt?
+  SessionToken   String    @db.VarChar(500)
+  RefreshToken   String    @db.VarChar(500)
+  DeviceInfo     String?   @db.VarChar(500)
+  IpAddress      String?   @db.VarChar(45)
+  UserAgent      String?   @db.VarChar(1000)
+  ExpiresAt      DateTime? @db.Timestamp(6)
+  LastAccessedOn DateTime? @db.Timestamp(6)
+  RevokedOn      DateTime? @db.Timestamp(6)
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  DeviceId       String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model user_setting {
+  Id           BigInt    @id
+  UserId       BigInt
+  SettingKey   String?   @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  Editable     Boolean?  @default(false)
+
+  @@unique([UserId, SettingKey])
+  @@schema("identity")
+}
+
+model organizations {
+  Id                  BigInt    @id
+  Name                String?   @db.VarChar(255)
+  Address             String?
+  Email               String?   @db.VarChar(255)
+  PhoneNumber         String?   @unique @db.VarChar(50)
+  Website             String?   @db.VarChar(255)
+  Industry            String?   @db.VarChar(100)
+  LegalRepresentative String?   @db.VarChar(255)
+  BusinessType        String?   @db.VarChar(100)
+  TaxCode             String?   @unique @db.VarChar(100)
+  Note                String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+
+  @@schema("identity")
+}

@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "auth": {
+      "invalidCredentials": "Credenciales inválidas. Por favor, verifique su correo electrónico y contraseña.",
+      "notAuthorized": "No autorizado. Se requiere un token válido."
+    },
+    "user": {
+      "notFound": "Usuario no encontrado."
+    }
+  },
+  "success": {
+    "user": {
+      "created": "Usuario creado con éxito."
+    },
+    "auth": {
+      "login": "Inicio de sesión exitoso."
+    }
+  }
+}

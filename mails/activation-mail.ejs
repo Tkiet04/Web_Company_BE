@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Mã OTP Đặt Lại Mật Khẩu Phuhoa Fresh</title>
+        <meta http-equiv="Content-Type" content="text/html";charset=UTF-8/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <style type="text/css">
+        body{
+            margin: 0;
+            padding: 0;
+            min-width: 100%;
+            font-family: 'Inter', Arial, Helvetica, sans-serif; 
+            font-size: 16px;
+            line-height: 1.5;
+            background-color: #F0F2F5; 
+            color: #333; 
+        }
+        a{
+            color:  #fbf8d5; 
+            text-decoration: none;
+        }
+        h1{
+            font-size: 28px; 
+            font-weight: 700;
+            line-height: 1.25;
+            margin-top: 15px; 
+            margin-bottom: 0;
+            text-align: center;
+            color: #185330 ;
+        }
+        p{
+            margin-top:0;
+            margin-bottom: 20px; 
+            color: #d5ffe6; 
+        }
+        table td{
+            vertical-align: top;
+        }
+        .email-wrapper{
+            max-width: 600px;
+            margin: 20px auto; 
+            border-radius: 8px; 
+            overflow: hidden; 
+            box-shadow: 1 4px 12px rgba(0,0,0,0.08); 
+        }
+        .email-header{
+            background-color:  #fbf8d5; 
+            padding: 24px;
+            color:#057042;
+            text-align: center;
+        }
+        .email-header img {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 15px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .email-body{
+            padding:24px;
+            background-color: #057042;
+            border-bottom-left-radius: 8px; 
+            border-bottom-right-radius: 8px; 
+        }
+        .email-footer{
+            padding:24px;
+            background-color: #057042; 
+            color: #d5ffe6; 
+            font-size: 14px; 
+            text-align: center;
+            border-top: 1px solid #eee; 
+        }
+        .email-footer a {
+            color:  #d5ffe6; 
+            text-decoration: underline;
+        }
+        .button{
+            display: inline-block;
+            background-color: #fbf8d5; 
+            color: #396b3c;
+            font-size: 18px; 
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            padding: 14px 28px; 
+            border-radius: 6px; 
+            margin-top: 10px; 
+            margin-bottom: 30px; 
+            transition: background-color 0.3s ease; 
+        }
+        .button:hover {
+            background-color: #fbf8d5; 
+        }
+    </style>
+    </head>
+    <body>
+        <div class="email-wrapper">
+            <div class="email-header">
+                <img src="https://phf-minio.hiaivn.store/images/PhuHoaFreshLogo.png"
+     alt="PHUHOAFRESH Logo"
+     style="width: 250px; height: auto; display: block; margin: 0 auto 15px;" />
+                <h1><%= subject %></h1>
+            </div>
+            <div class="email-body">
+                <p>Xin chào <%= user.name %>,</p>
+                <p>Để tham gia vào hệ thống Phuhoa Fresh, vui lòng nhấn vào nút bên dưới để kích hoạt tài khoản của bạn.</p>
+                <p style="text-align: center;">
+                    <a href="<%= activationLink %>" class="button" style="color: #396b3c;">Kích hoạt tài khoản</a>
+                </p>
+                <p><b>Lưu ý:</b> Liên kết kích hoạt này chỉ có hiệu lực trong vòng <b>1 ngày</b> kể từ khi bạn nhận được email này. Nếu quá thời gian trên, bạn cần yêu cầu gửi lại email kích hoạt mới.</p>
+                <p>Nếu bạn không đăng ký tài khoản, vui lòng bỏ qua email này.</p>
+            </div>
+            <div class="email-footer">
+                <p>Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi qua email <a href="phuhoafood79@gmail.com">phuhoafood79@gmail.com</a></p>
+                <p>&copy; <%= new Date().getFullYear() %>  PHUHOAFRESH. Mọi quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </body>
+</html>

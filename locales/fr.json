@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "auth": {
+      "invalidCredentials": "Identifiants invalides. Veuillez vérifier votre e-mail et votre mot de passe.",
+      "notAuthorized": "Non autorisé. Un jeton valide est requis."
+    },
+    "user": {
+      "notFound": "Utilisateur non trouvé."
+    }
+  },
+  "success": {
+    "user": {
+      "created": "Utilisateur créé avec succès."
+    },
+    "auth": {
+      "login": "Connexion réussie."
+    }
+  }
+}

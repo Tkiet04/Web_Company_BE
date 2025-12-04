@@ -1,0 +1,919 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["personnel"]
+}
+
+model applicant_status_log {
+  Id          BigInt    @id
+  ApplicantId BigInt
+  Status      String?   @default("ACT") @db.VarChar(5)
+  ChangedOn   DateTime? @default(now()) @db.Timestamp(6)
+  ChangedBy   String?   @db.VarChar(100)
+  Note        String?
+
+  @@schema("personnel")
+}
+
+model applicants {
+  Id                BigInt    @id
+  RecruitmentId     BigInt
+  FullName          String?   @db.VarChar(200)
+  Email             String?   @db.VarChar(100)
+  Phone             String?   @db.VarChar(20)
+  CvUrl             String?   @db.VarChar(500)
+  CoverLetterUrl    String?   @db.VarChar(500)
+  Source            String?   @db.VarChar(500)
+  ApplicationDate   DateTime? @default(now()) @db.Timestamp(6)
+  ResumeScore       Decimal?  @db.Decimal
+  CoverLetterScore  Decimal?  @db.Decimal
+  InterviewScore    Decimal?  @db.Decimal
+  OverallScore      Decimal?  @db.Decimal
+  ExpectedSalary    Decimal?  @db.Decimal
+  CurrentSalary     Decimal?  @db.Decimal
+  Notes             String?
+  RejectionReason   String?
+  RejectionDate     DateTime? @db.Timestamp(6)
+  RejectionBy       BigInt?
+  RecruitmentStatus String?   @default("PND") @db.VarChar(20)
+  InterviewStatus   String?   @default("PND") @db.VarChar(20)
+  OfferId           BigInt?
+  EmployeeId        BigInt?
+  Status            String?   @default("NEW") @db.VarChar(5)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@unique([RecruitmentId, Email, ApplicationDate])
+  @@schema("personnel")
+}
+
+model attendance_record {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  CheckedOn       DateTime? @db.Timestamp(6)
+  AttendanceType  String?   @db.VarChar(20)
+  VenueCode       String?   @db.VarChar(20)
+  Latitude        Decimal?  @db.Decimal
+  Longitude       Decimal?  @db.Decimal
+  Altitude        Decimal?  @db.Decimal
+  DeviceId        String?   @db.VarChar(100)
+  DeviceType      String?   @db.VarChar(50)
+  DeviceName      String?   @db.VarChar(100)
+  DeviceOS        String?   @db.VarChar(50)
+  DeviceOSVersion String?   @db.VarChar(50)
+  DeviceIP        String?   @db.VarChar(50)
+  WorkInOffice    Boolean?  @default(false)
+  Status          String?   @default("PRE") @db.VarChar(5)
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model benefits {
+  Id                  BigInt    @id
+  Code                String?   @unique @db.VarChar(20)
+  Name                String?   @db.VarChar(100)
+  Description         String?
+  BenefitType         String?   @db.VarChar(50)
+  EligibilityCriteria String?
+  Amount              Decimal?  @db.Decimal
+  Period              String?   @db.VarChar(20)
+  Provider            String?   @db.VarChar(200)
+  ProviderContact     String?   @db.VarChar(200)
+  ProviderUrl         String?   @db.VarChar(500)
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedBy           String?   @db.VarChar(100)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model contract_template {
+  Id                     BigInt    @id
+  ContractType           String?   @db.VarChar(100)
+  ContractCode           String    @unique @db.VarChar(20)
+  PartyA                 String?   @db.VarChar(200)
+  PartyB                 String?   @db.VarChar(200)
+  ContractTitle          String?   @db.VarChar(200)
+  FundamentalTerms       String?
+  SalaryTerms            String?
+  AllowanceTerms         String?
+  BenefitTerms           String?
+  WorkTerms              String?
+  LeaveTerms             String?
+  TerminationTerms       String?
+  ConfidentialityTerms   String?
+  NonCompeteTerms        String?
+  DisputeResolutionTerms String?
+  OtherTerms             String?
+  GoverningLaw           String?   @db.VarChar(500)
+  Status                 String    @default("ACT") @db.VarChar(5)
+  CreatedBy              String?   @db.VarChar(100)
+  CreatedOn              DateTime  @default(now()) @db.Timestamp(6)
+  ModifiedBy             String?   @db.VarChar(100)
+  ModifiedOn             DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model departments {
+  Id             BigInt    @id
+  Code           String?   @unique @db.VarChar(20)
+  Name           String?   @db.VarChar(200)
+  ParentId       BigInt?
+  Level          Int?
+  DepartmentType String?   @db.VarChar(50)
+  Location       String?   @db.VarChar(200)
+  Description    String?
+  LeaderId       BigInt?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model employee_account {
+  Id                BigInt    @id
+  EmployeeId        BigInt
+  AccountType       String?   @db.VarChar(100)
+  AccountValue      String?   @db.VarChar(200)
+  AccountName       String?   @db.VarChar(200)
+  AccountSupplierID String?   @db.VarChar(200)
+  IsExternal        Boolean?  @default(false)
+  Description       String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  IsDefault         Boolean?  @default(false)
+
+  @@unique([EmployeeId, AccountType, AccountValue, AccountSupplierID])
+  @@schema("personnel")
+}
+
+model employee_benefit {
+  Id            BigInt    @id
+  EmployeeId    BigInt
+  BenefitId     BigInt
+  EffectiveFrom DateTime? @db.Date
+  EffectiveTo   DateTime? @db.Date
+  Status        String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy    BigInt?
+  ApprovedOn    DateTime? @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, BenefitId, EffectiveFrom])
+  @@schema("personnel")
+}
+
+model employee_chat {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  ChatType        String?   @db.VarChar(100)
+  ChatAccount     String?   @db.VarChar(200)
+  ChatName        String?   @db.VarChar(200)
+  ChatSupplierID  String?   @db.VarChar(200)
+  ChatUrl         String?   @db.VarChar(500)
+  ChatDisplayName String?   @db.VarChar(200)
+  IsMajor         Boolean?  @default(false)
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  IsDefault       Boolean?  @default(false)
+
+  @@unique([EmployeeId, ChatType, ChatAccount])
+  @@schema("personnel")
+}
+
+model employee_contract {
+  Id                      BigInt    @id
+  EmployeeId              BigInt
+  ContractNumber          String?   @unique @db.VarChar(50)
+  PartyA                  String?   @db.VarChar(200)
+  PartyB                  String?   @db.VarChar(200)
+  Appendix                String?
+  ContractDetails         String?
+  StartDate               DateTime? @db.Date
+  EndDate                 DateTime? @db.Date
+  WarningDaysBeforeExpiry Int?      @default(30)
+  FileUrl                 String?   @db.VarChar(500)
+  ElectronicSignature     String?
+  Status                  String?   @default("ACT") @db.VarChar(5)
+  CreatedBy               String?   @db.VarChar(100)
+  CreatedOn               DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy              String?   @db.VarChar(100)
+  ModifiedOn              DateTime? @db.Timestamp(6)
+  ContractTemplateId      BigInt?
+
+  @@schema("personnel")
+}
+
+model employee_contract_detail {
+  Id            BigInt    @id
+  ContractId    BigInt
+  ClauseNumber  String?   @db.VarChar(20)
+  ClauseType    String?   @db.VarChar(50)
+  ClauseTitle   String?   @db.VarChar(200)
+  ClauseContent String?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([ContractId, ClauseType, ClauseNumber])
+  @@schema("personnel")
+}
+
+model employee_document {
+  Id             BigInt    @id
+  EmployeeId     BigInt
+  DocumentType   String?   @db.VarChar(100)
+  Title          String?   @db.VarChar(500)
+  StartDate      DateTime? @db.Date
+  EndDate        DateTime? @db.Date
+  DocumentNumber String?   @db.VarChar(100)
+  FileName       String?   @db.VarChar(200)
+  FileType       String?   @db.VarChar(200)
+  FileSize       BigInt?
+  FileUrl        String?   @db.VarChar(500)
+  Description    String?
+  IssuedDate     DateTime? @db.Date
+  IssuedBy       String?   @db.VarChar(500)
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model employee_education {
+  Id                  BigInt    @id
+  EmployeeId          BigInt
+  DegreeName          String    @db.VarChar(200)
+  DegreeCode          String?   @db.VarChar(50)
+  CertificateNumber   String?   @db.VarChar(100)
+  Major               String?   @db.VarChar(200)
+  FieldOfStudyCode    String?   @db.VarChar(50)
+  EducationLevel      String?   @db.VarChar(50)
+  Institution         String?   @db.VarChar(200)
+  InstitutionLocation String?   @db.VarChar(200)
+  StudyMode           String?   @db.VarChar(50)
+  StartDate           DateTime? @db.Date
+  EndDate             DateTime? @db.Date
+  GraduationYear      Int?
+  GPA                 String?   @db.VarChar(20)
+  AcademicResult      String?   @db.VarChar(50)
+  Description         String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedBy           String?   @db.VarChar(100)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, DegreeName, Institution, StartDate])
+  @@schema("personnel")
+}
+
+model employee_experience {
+  Id                    BigInt    @id
+  EmployeeId            BigInt
+  OrgName               String?   @db.VarChar(200)
+  OrgType               String?   @db.VarChar(50)
+  Occupation            String?   @db.VarChar(500)
+  MajorResponsibilities String?
+  Achievements          String?
+  StartDate             DateTime? @db.Date
+  EndDate               DateTime? @db.Date
+  Location              String?   @db.VarChar(200)
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedBy             String?   @db.VarChar(100)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, OrgName, Occupation, StartDate])
+  @@schema("personnel")
+}
+
+model employee_leave_balance {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  LeaveId         BigInt
+  ForYear         Int?
+  Unit            String?   @db.VarChar(10)
+  RemainingAmt    Int?
+  UsedAmt         Int?
+  AccruedAmt      Int?
+  CarryForwardAmt Int?
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, LeaveId, ForYear])
+  @@schema("personnel")
+}
+
+model employee_position {
+  Id           BigInt    @id
+  EmployeeId   BigInt
+  PositionId   BigInt?
+  DepartmentId BigInt?
+  ManagerId    BigInt?
+  BuddyId      BigInt?
+  ContractId   BigInt?
+  StartDate    DateTime? @db.Date
+  EndDate      DateTime? @db.Date
+  IsProbation  Boolean?  @default(false)
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedBy    String?   @db.VarChar(100)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, PositionId, DepartmentId, StartDate])
+  @@schema("personnel")
+}
+
+model employee_relative {
+  Id                 BigInt    @id
+  EmployeeId         BigInt
+  Name               String?   @db.VarChar(100)
+  Relationship       String?   @db.VarChar(50)
+  Email              String?   @db.VarChar(200)
+  Phone              String?   @db.VarChar(20)
+  Address            String?
+  IsEmergencyContact Boolean?  @default(false)
+  Status             String?   @default("ACT") @db.VarChar(5)
+  CreatedBy          String?   @db.VarChar(100)
+  CreatedOn          DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy         String?   @db.VarChar(100)
+  ModifiedOn         DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model employee_salary {
+  Id            BigInt    @id
+  EmployeeId    BigInt
+  BaseSalary    Decimal?  @db.Decimal
+  Allowance     Decimal?  @db.Decimal
+  EffectiveFrom DateTime? @db.Date
+  EffectiveTo   DateTime? @db.Date
+  SalaryId      BigInt?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, SalaryId, EffectiveFrom])
+  @@schema("personnel")
+}
+
+model employees {
+  Id            BigInt    @id
+  UserId        BigInt?
+  UserName      String?   @db.VarChar(100)
+  EmployeeCode  String?   @unique @db.VarChar(20)
+  FirstName     String?   @db.VarChar(100)
+  LastName      String?   @db.VarChar(100)
+  FullName      String?   @default(dbgenerated("(((\"FirstName\")::text || ' '::text) || (\"LastName\")::text)")) @db.VarChar(200)
+  DateOfBirth   DateTime? @db.Date
+  Gender        String?   @db.VarChar(10)
+  NationalId    String?   @unique @db.VarChar(20)
+  Address       String?
+  Phone         String?   @unique @db.VarChar(20)
+  Email         String?   @unique @db.VarChar(100)
+  MaritalStatus String?   @default("SGL") @db.VarChar(5)
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model holidays {
+  Id          BigInt    @id
+  HolidayName String?   @db.VarChar(50)
+  HolidayDate DateTime? @db.Date
+  Year        Int?
+  Description String?
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedBy   String?   @db.VarChar(100)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+
+  @@unique([HolidayName, HolidayDate])
+  @@schema("personnel")
+}
+
+model interview_schedule {
+  Id                BigInt    @id
+  ApplicantId       BigInt
+  InterviewRound    Int?
+  InterviewerIds    BigInt[]
+  ScheduledDate     DateTime? @db.Timestamp(6)
+  ActualDate        DateTime? @db.Timestamp(6)
+  Duration          Int?
+  InterviewType     String?   @db.VarChar(50)
+  InterviewMode     String?   @db.VarChar(20)
+  InterviewContent  String?
+  InterviewScore    Decimal?  @db.Decimal
+  InterviewResult   String?   @db.VarChar(50)
+  Feedback          String?
+  InterviewLocation String?   @db.VarChar(200)
+  InterviewLink     String?   @db.VarChar(500)
+  InterviewPlatform String?   @db.VarChar(100)
+  InterviewNotes    String?
+  Status            String?   @default("PND") @db.VarChar(5)
+  Notes             String?
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@unique([ApplicantId, InterviewRound, ScheduledDate])
+  @@schema("personnel")
+}
+
+model job_posting {
+  Id            BigInt    @id
+  RequisitionId BigInt
+  Title         String?   @db.VarChar(200)
+  Content       String?
+  PostingDate   DateTime? @db.Date
+  ClosingDate   DateTime? @db.Date
+  PostedBy      BigInt?
+  Status        String?   @default("PND") @db.VarChar(5)
+  ApprovalDate  DateTime? @db.Timestamp(6)
+  ApprovalBy    BigInt?
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([RequisitionId, Title, PostingDate])
+  @@schema("personnel")
+}
+
+model leave {
+  Id              BigInt    @id
+  Code            String?   @unique @db.VarChar(20)
+  Name            String?   @db.VarChar(100)
+  LeaveType       String?   @db.VarChar(50)
+  IsOT            Boolean?  @default(false)
+  Unit            String?   @db.VarChar(10)
+  EmployeeType    String?   @db.VarChar(50)
+  Description     String?
+  MaxHoursPerYear Int?
+  MaxDaysPerYear  Int?
+  IsPaid          Boolean?  @default(true)
+  IsCarryForward  Boolean?  @default(false)
+  IsAccrual       Boolean?  @default(false)
+  IsMandatory     Boolean?  @default(false)
+  IsEmergency     Boolean?  @default(false)
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model leave_request {
+  Id             BigInt    @id
+  EmployeeId     BigInt
+  LeaveTypeId    BigInt
+  FromTime       DateTime? @db.Timestamp(6)
+  ToTime         DateTime? @db.Timestamp(6)
+  IsOT           Boolean?  @default(false)
+  Reason         String?
+  Status         String?   @default("PND") @db.VarChar(5)
+  ApprovalFlowId BigInt?
+  ApprovedBy     BigInt?
+  ApprovedOn     DateTime? @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, LeaveTypeId, FromTime, ToTime])
+  @@schema("personnel")
+}
+
+model offer_letter {
+  Id               BigInt    @id
+  ApplicantId      BigInt
+  PositionId       BigInt?
+  OfferDate        DateTime? @db.Date
+  SalaryOffer      Decimal?  @db.Decimal
+  OfferContent     String?
+  Status           String?   @default("PND") @db.VarChar(5)
+  FileUrl          String?   @db.VarChar(500)
+  ApprovalFlowId   BigInt?
+  ApprovalStatus   String?   @default("PND") @db.VarChar(20)
+  ApprovalComments String?
+  ApprovalDate     DateTime? @db.Timestamp(6)
+  ApprovedBy       BigInt?
+  Accepted         Boolean?  @default(false)
+  AcceptedDate     DateTime? @db.Timestamp(6)
+  AcceptedBy       BigInt?
+  RejectionReason  String?
+  RejectionDate    DateTime? @db.Timestamp(6)
+  RejectionBy      BigInt?
+  RejectionStatus  String?   @default("PND") @db.VarChar(20)
+  OnboardingStatus String?   @default("PND") @db.VarChar(20)
+  OnboardingDate   DateTime? @db.Timestamp(6)
+  OnboardingBy     BigInt?
+  OnboardingNotes  String?
+  OfferMode        String?   @db.VarChar(20)
+  OfferLink        String?   @db.VarChar(500)
+  OfferPlatform    String?   @db.VarChar(100)
+  OfferNotes       String?
+  CreatedBy        String?   @db.VarChar(100)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+
+  @@unique([ApplicantId, PositionId, OfferDate])
+  @@schema("personnel")
+}
+
+model payroll_detail {
+  Id           BigInt    @id
+  PayrollId    BigInt
+  PayComponent String?   @db.VarChar(50)
+  Amount       Decimal?  @default(0) @db.Decimal
+  Description  String?
+  ReferenceId  String?   @db.VarChar(200)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy   BigInt?
+  ApprovedOn   DateTime? @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+
+  @@unique([PayrollId, PayComponent], map: "payroll_detail_PayrollId_PayType_key")
+  @@schema("personnel")
+}
+
+model payrolls {
+  Id             BigInt    @id
+  PayrollMonth   DateTime? @db.Date
+  EmployeeId     BigInt
+  BaseSalary     Decimal?  @default(0) @db.Decimal
+  OvertimePay    Decimal?  @default(0) @db.Decimal
+  Bonus          Decimal?  @default(0) @db.Decimal
+  Deductions     Decimal?  @default(0) @db.Decimal
+  Insurance      Decimal?  @default(0) @db.Decimal
+  Tax            Decimal?  @default(0) @db.Decimal
+  NetPay         Decimal?  @default(0) @db.Decimal
+  PayslipUrl     String?   @db.VarChar(500)
+  Status         String?   @default("PND") @db.VarChar(5)
+  ApprovalFlowId BigInt?
+  ApprovedBy     BigInt?
+  ApprovedOn     DateTime? @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, PayrollMonth])
+  @@schema("personnel")
+}
+
+model performance_cycle {
+  Id                    BigInt    @id
+  Name                  String?   @db.VarChar(100)
+  StartDate             DateTime? @db.Date
+  EndDate               DateTime? @db.Date
+  Period                String?   @db.VarChar(50)
+  PerformanceReviewType String?   @db.VarChar(50)
+  Description           String?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedBy             String?   @db.VarChar(100)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model performance_goal {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  CycleId         BigInt
+  GoalTitle       String?   @db.VarChar(200)
+  GoalType        String?   @db.VarChar(50)
+  GoalCategory    String?   @db.VarChar(50)
+  GoalStatus      String?   @db.VarChar(20)
+  GoalWeight      Decimal?  @db.Decimal
+  GoalPriority    String?   @db.VarChar(20)
+  GoalProgress    Decimal?  @db.Decimal
+  GoalComments    String?
+  GoalDescription String?
+  Status          String?   @default("PND") @db.VarChar(5)
+  KpiValue        Decimal?  @db.Decimal
+  OkrValue        Decimal?  @db.Decimal
+  SelfRating      Decimal?  @db.Decimal
+  SelfComments    String?
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, CycleId, GoalTitle])
+  @@schema("personnel")
+}
+
+model performance_result {
+  Id                   BigInt    @id
+  EmployeeId           BigInt
+  CycleId              BigInt
+  FinalScore           Decimal?  @db.Decimal
+  FinalComments        String?
+  PromotionRecommended Boolean?  @default(false)
+  BonusRecommended     Decimal?  @default(0) @db.Decimal
+  Status               String?   @default("ACT") @db.VarChar(5)
+  ApprovalFlowId       BigInt?
+  ApprovedBy           BigInt?
+  ApprovedOn           DateTime? @db.Timestamp(6)
+  CreatedBy            String?   @db.VarChar(100)
+  CreatedOn            DateTime  @default(now()) @db.Timestamp(6)
+  ModifiedBy           String?   @db.VarChar(100)
+  ModifiedOn           DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, CycleId])
+  @@schema("personnel")
+}
+
+model performance_review {
+  Id         BigInt    @id
+  EmployeeId BigInt
+  CycleId    BigInt
+  ReviewerId BigInt
+  ReviewType String?   @db.VarChar(50)
+  Rating     Decimal?  @default(0) @db.Decimal
+  Comments   String?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedBy  String?   @db.VarChar(100)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, CycleId, ReviewerId, ReviewType])
+  @@schema("personnel")
+}
+
+model positions {
+  Id                BigInt    @id
+  Code              String?   @unique @db.VarChar(20)
+  Title             String?   @db.VarChar(200)
+  JobPurpose        String?
+  JobDescription    String?
+  Responsibilities  String?
+  Requirements      String?
+  Skills            String?
+  Qualifications    String?
+  Kpi               String?
+  WorkingConditions String?
+  WorkingType       String?   @db.VarChar(20)
+  SalaryRange       String?   @db.VarChar(100)
+  WorkLevel         String?   @db.VarChar(20)
+  ManagementLevel   String?   @db.VarChar(20)
+  SalaryStructureId BigInt?
+  Authority         String?
+  Benefits          String?
+  Notes             String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model recruitment {
+  Id                  BigInt    @id
+  DepartmentId        BigInt
+  PositionId          BigInt
+  RequestedBy         BigInt?
+  NumberOfVacancies   Int?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  ApprovalFlowId      BigInt?
+  ApprovalStatus      String?   @default("PND") @db.VarChar(20)
+  ApprovalComments    String?
+  ApprovalDate        DateTime? @db.Timestamp(6)
+  ApprovalBy          BigInt?
+  RequisitionDate     DateTime? @db.Date
+  Justification       String?
+  Budget              Decimal?  @db.Decimal
+  ExpectedJoiningDate DateTime? @db.Date
+  Priority            String?   @db.VarChar(20)
+  Notes               String?
+  CreatedBy           String?   @db.VarChar(100)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model salary {
+  Id          BigInt    @id
+  Code        String?   @unique @db.VarChar(20)
+  Name        String?   @db.VarChar(100)
+  Description String?
+  CreatedBy   String?   @db.VarChar(100)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model shifts {
+  Id           BigInt    @id
+  Code         String?   @unique @db.VarChar(20)
+  Name         String?   @db.VarChar(100)
+  ShiftsType   String?   @db.VarChar(50)
+  DayType      String?   @db.VarChar(50)
+  EmployeeType String?   @db.VarChar(50)
+  StartTime    DateTime? @db.Time(6)
+  EndTime      DateTime? @db.Time(6)
+  Description  String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedBy    String?   @db.VarChar(100)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model timekeeping {
+  Id         BigInt    @id
+  EmployeeId BigInt
+  Month      Int?
+  Year       Int?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy BigInt?
+  ApprovedOn DateTime? @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, Month, Year])
+  @@schema("personnel")
+}
+
+model timekeeping_detail {
+  Id                BigInt
+  TimeKeepingId     BigInt
+  Day               DateTime? @db.Date
+  Month             Int?
+  Year              Int?
+  DayOfWeek         String?   @db.VarChar(10)
+  DayType           String?   @db.VarChar(20)
+  TotalWorkingHours Decimal?  @db.Decimal
+  TotalLeaveHours   Decimal?  @db.Decimal
+  TotalOT150Hours   Decimal?  @default(0) @db.Decimal
+  TotalOT200Hours   Decimal?  @default(0) @db.Decimal
+  TotalOT300Hours   Decimal?  @default(0) @db.Decimal
+  Note              String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy        BigInt?
+  ApprovedOn        DateTime? @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@id([Id, TimeKeepingId])
+  @@unique([TimeKeepingId, Day, Month, Year])
+  @@schema("personnel")
+}
+
+model training_course {
+  Id                   BigInt    @id
+  Code                 String?   @unique @db.VarChar(20)
+  Name                 String?   @db.VarChar(200)
+  CourseType           String?   @db.VarChar(50)
+  CourseCategory       String?   @db.VarChar(50)
+  CourseLevel          String?   @db.VarChar(50)
+  TargetAudience       String?   @db.VarChar(200)
+  Prerequisites        String?
+  LearningObjectives   String?
+  LearningOutcomes     String?
+  CourseContent        String?
+  CourseFormat         String?   @db.VarChar(50)
+  CourseMode           String?   @db.VarChar(50)
+  CourseLanguage       String?   @db.VarChar(50)
+  CourseUrl            String?   @db.VarChar(500)
+  CourseMaterial       String?
+  Description          String?
+  Provider             String?   @db.VarChar(200)
+  Duration             Int?
+  DurationUnit         String?   @db.VarChar(20)
+  Cost                 Decimal?  @default(0) @db.Decimal
+  Currency             String?   @db.VarChar(20)
+  Status               String?   @default("ACT") @db.VarChar(5)
+  IsInHouse            Boolean?  @default(false)
+  IsCertification      Boolean?  @default(false)
+  CertificationDetails String?
+  IsMandatory          Boolean?  @default(false)
+  IsRecommended        Boolean?  @default(false)
+  CreatedBy            String?   @db.VarChar(100)
+  CreatedOn            DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy           String?   @db.VarChar(100)
+  ModifiedOn           DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model training_enrollment {
+  Id                    BigInt    @id
+  PlanId                BigInt
+  EmployeeId            BigInt
+  EnrollmentStatus      String?   @default("ENR") @db.VarChar(5)
+  CostingForEmployee    Decimal?  @default(0) @db.Decimal
+  Currency              String?   @db.VarChar(20)
+  EnrollmentDate        DateTime? @default(now()) @db.Timestamp(6)
+  CompletionDate        DateTime? @db.Timestamp(6)
+  Result                String?   @db.VarChar(20)
+  ResultDetails         String?
+  CertificationRequired Boolean?  @default(false)
+  CertificationUrl      String?   @db.VarChar(500)
+  CertificationStatus   String?   @db.VarChar(20)
+  CertificationDate     DateTime? @db.Timestamp(6)
+  CertificationBy       BigInt?
+  Feedback              String?
+  FeedbackRating        Decimal?  @db.Decimal
+  FeedbackComments      String?
+  FeedbackDate          DateTime? @db.Timestamp(6)
+  FeedbackBy            BigInt?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedBy             String?   @db.VarChar(100)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+
+  @@unique([PlanId, EmployeeId])
+  @@schema("personnel")
+}
+
+model training_plan {
+  Id               BigInt    @id
+  CourseId         BigInt
+  PlannedStartDate DateTime? @db.Date
+  PlannedEndDate   DateTime? @db.Date
+  TotalEmployees   Int?
+  Budget           Decimal?  @default(0) @db.Decimal
+  Currency         String?   @db.VarChar(20)
+  ApprovedBudget   Decimal?  @default(0) @db.Decimal
+  ApprovalFlowId   BigInt?
+  ApprovedBy       BigInt?
+  ApprovedOn       DateTime? @db.Timestamp(6)
+  Status           String?   @default("PND") @db.VarChar(5)
+  CreatedBy        String?   @db.VarChar(100)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+
+  @@unique([CourseId, PlannedStartDate])
+  @@schema("personnel")
+}

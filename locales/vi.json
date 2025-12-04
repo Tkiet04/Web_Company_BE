@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "auth": {
+      "invalidCredentials": "Thông tin đăng nhập không hợp lệ. Vui lòng kiểm tra lại email và mật khẩu.",
+      "notAuthorized": "Không được phép. Yêu cầu mã token hợp lệ."
+    },
+    "user": {
+      "notFound": "Không tìm thấy người dùng."
+    }
+  },
+  "success": {
+    "user": {
+      "created": "Tạo người dùng thành công."
+    },
+    "auth": {
+      "login": "Đăng nhập thành công."
+    }
+  }
+}

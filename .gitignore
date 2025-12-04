@@ -1,0 +1,9 @@
+# Dependencies
+/node_modules
+
+# Log files
+logs/
+*.log
+
+# Compiled TypeScript
+/dist

@@ -1,0 +1,2751 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["identity", "inventories", "personnel", "sales"]
+}
+
+model directory_service {
+  Id               BigInt    @id
+  Name             String?   @db.VarChar(100)
+  Type             String?   @db.VarChar(50)
+  ConnectionString String?   @db.VarChar(1000)
+  Domain           String?   @db.VarChar(100)
+  Status           String?   @default("ACT") @db.VarChar(5)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+
+  @@map("directory_service")
+  @@schema("identity")
+}
+
+model users {
+  Id                     BigInt    @id
+  UserName               String    @db.VarChar(100)
+  AvatarURL              String?   @db.VarChar(500)
+  Email                  String    @db.VarChar(255)
+  Phone                  String    @db.VarChar(20)
+  DisplayName            String?   @db.VarChar(200)
+  PasswordHash           String?   @db.VarChar(500)
+  PasswordSalt           String?   @db.VarChar(255)
+  PasswordExpiredOn      DateTime? @db.Timestamp(6)
+  IsEmailConfirmed       Boolean?  @default(false)
+  IsPhoneConfirmed       Boolean?  @default(false)
+  EmailConfirmationToken String?   @db.VarChar(255)
+  PhoneConfirmationToken String?   @db.VarChar(10)
+  MustChangePassword     Boolean?  @default(false)
+  FailedLoginAttempts    Int?      @default(0)
+  Status                 String?   @default("ACT") @db.VarChar(5)
+  CreatedOn              DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy              String?   @db.VarChar(100)
+  ModifiedOn             DateTime? @db.Timestamp(6)
+  ModifiedBy             String?   @db.VarChar(100)
+
+  @@map("users")
+  @@schema("identity")
+}
+
+model audit_trail {
+  Id            BigInt    @id
+  TableName     String?   @db.VarChar(100)
+  RecordId      BigInt
+  Action        String?   @db.VarChar(20)
+  OldValues     String?
+  NewValues     String?
+  ChangedFields String?   @db.VarChar(500)
+  UserId        BigInt
+  IpAddress     String?   @db.VarChar(45)
+  UserAgent     String?   @db.VarChar(1000)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  Status        String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model code_type {
+  Id          BigInt    @id
+  Name        String?   @db.VarChar(100)
+  Description String?   @db.VarChar(255)
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  CanDelete   Boolean?  @default(false)
+  CanEdit     Boolean?  @default(false)
+  Group       String?   @db.VarChar(255)
+  Note        String?
+
+  @@schema("identity")
+}
+
+model codes {
+  Id          BigInt    @id
+  Code        String    @db.VarChar(100)
+  CodeTypeId  BigInt
+  Value       String?   @db.VarChar(255)
+  Description String?   @db.VarChar(255)
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  CanDelete   Boolean?  @default(false)
+  CanEdit     Boolean?  @default(false)
+  DisplayAs   String?   @db.VarChar(255)
+  PId         BigInt?
+  ValueType   String?   @db.VarChar(255)
+  Sequence    Int?
+
+  @@unique([CodeTypeId, Code])
+  @@schema("identity")
+}
+
+model data_job {
+  Id               BigInt    @id
+  JobType          String?   @db.VarChar(20)
+  EntityType       String?   @db.VarChar(50)
+  Status           String?   @default("PND") @db.VarChar(5)
+  FileName         String?   @unique @db.VarChar(500)
+  FilePath         String?   @db.VarChar(1000)
+  TotalRecords     Int?      @default(0)
+  ProcessedRecords Int?      @default(0)
+  SuccessRecords   Int?      @default(0)
+  FailedRecords    Int?      @default(0)
+  ErrorLog         String?
+  StartedOn        DateTime? @db.Timestamp(6)
+  CompletedOn      DateTime? @db.Timestamp(6)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model functions {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(100)
+  Code         String    @db.VarChar(100)
+  Description  String?   @db.VarChar(500)
+  Module       String?   @db.VarChar(100)
+  Category     String?   @db.VarChar(100)
+  HasMenu      Boolean?  @default(false)
+  PId          BigInt?
+  Level        Int?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  FriendlyLink String?   @db.VarChar(500)
+
+  @@schema("identity")
+}
+
+model global_setting {
+  Id           BigInt    @id
+  SettingKey   String    @unique @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  Description  String?   @db.VarChar(500)
+  Category     String?   @db.VarChar(100)
+  IsEditable   Boolean?  @default(true)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model log_file {
+  Id        BigInt    @id
+  FileName  String?   @unique @db.VarChar(255)
+  FilePath  String?   @db.VarChar(1000)
+  LogType   String?   @db.VarChar(20)
+  Period    String?   @db.VarChar(10)
+  Status    String?   @default("ACT") @db.VarChar(5)
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model module_setting {
+  Id           BigInt    @id
+  ModuleName   String?   @db.VarChar(100)
+  SettingKey   String?   @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  Description  String?   @db.VarChar(500)
+  IsEditable   Boolean?  @default(true)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+
+  @@unique([ModuleName, SettingKey])
+  @@schema("identity")
+}
+
+model notification_detail {
+  Id             BigInt    @id
+  NotificationId BigInt
+  Receiver       String?   @default("ALL") @db.VarChar(100)
+  IsRead         Boolean?  @default(false)
+  ReadOn         DateTime? @db.Timestamp(6)
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+
+  @@unique([NotificationId, Receiver])
+  @@schema("identity")
+}
+
+model notification_setting {
+  Id               BigInt    @id
+  UserId           BigInt
+  NotificationType String?   @db.VarChar(50)
+  Category         String?   @db.VarChar(100)
+  IsEnabled        Boolean?  @default(true)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+  Status           String?   @default("ACT") @db.VarChar(5)
+  SettingKey       String?   @db.VarChar(255)
+  SettingValue     String?
+
+  @@unique([UserId, NotificationType, Category])
+  @@schema("identity")
+}
+
+model notification_template {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(100)
+  Type         String?   @db.VarChar(50)
+  Subject      String?   @db.VarChar(500)
+  Body         String?   @default("")
+  IsHtml       Boolean?  @default(false)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Note         String?
+  IsDefault    Boolean?  @default(false)
+  Language     String?   @db.VarChar(10)
+  NotiCategory String?   @db.VarChar(255)
+
+  @@schema("identity")
+}
+
+model notifications {
+  Id           BigInt    @id
+  Type         String?   @db.VarChar(50)
+  Title        String?   @db.VarChar(500)
+  Message      String?
+  Priority     String?   @default("Normal") @db.VarChar(20)
+  Status       String?   @default("PND") @db.VarChar(5)
+  Sender       String?   @db.VarChar(100)
+  Receivers    Json?     @default("\"ALL\"")
+  SentOn       DateTime? @db.Timestamp(6)
+  ErrorMessage String?   @db.VarChar(1000)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  Channel      String?   @db.VarChar(255)
+
+  @@schema("identity")
+}
+
+model otp_code {
+  Id        BigInt    @id
+  UserId    BigInt
+  Code      String    @db.VarChar(10)
+  Purpose   String?   @db.VarChar(50)
+  ExpiresAt DateTime? @db.Timestamp(6)
+  UsedOn    DateTime? @db.Timestamp(6)
+  Status    String?   @default("ACT") @db.VarChar(5)
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model push_subscription {
+  Id         BigInt    @id
+  UserId     BigInt
+  Endpoint   String    @unique @db.VarChar(1000)
+  P256dhKey  String?   @db.VarChar(500)
+  AuthKey    String?   @db.VarChar(500)
+  DeviceType String?   @db.VarChar(50)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model role_function {
+  Id         BigInt    @id
+  RoleId     BigInt
+  FunctionId BigInt
+  TableName  String?   @db.VarChar(100)
+  Create     Boolean?  @default(false)
+  Read       Boolean?  @default(false)
+  Update     Boolean?  @default(false)
+  Delete     Boolean?  @default(false)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@unique([RoleId, FunctionId, TableName])
+  @@schema("identity")
+}
+
+model roles {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(100)
+  Description  String?   @db.VarChar(500)
+  IsSystemRole Boolean?  @default(false)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model system_log {
+  Id             BigInt    @id
+  Level          String?   @db.VarChar(20)
+  Message        String?
+  Source         String?   @db.VarChar(200)
+  UserId         BigInt
+  IpAddress      String?   @db.VarChar(45)
+  UserAgent      String?   @db.VarChar(1000)
+  AdditionalData String?
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  Status         String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model user_authenticator {
+  Id                BigInt    @id
+  UserId            BigInt
+  AuthenticatorType String    @db.VarChar(50)
+  SecretKey         String    @db.VarChar(500)
+  PairKey           String    @db.VarChar(500)
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  LastUsedOn        DateTime? @db.Timestamp(6)
+
+  @@unique([UserId, AuthenticatorType])
+  @@schema("identity")
+}
+
+model user_device {
+  Id         BigInt    @id
+  UserId     BigInt
+  DeviceId   String?   @db.VarChar(100)
+  DeviceType String?   @db.VarChar(50)
+  AppName    String?   @db.VarChar(100)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model user_directory {
+  Id                 BigInt    @id
+  UserId             BigInt
+  DirectoryServiceId BigInt
+  ExternalUserId     String    @db.VarChar(255)
+  CreatedOn          DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy          String?   @db.VarChar(100)
+  Status             String?   @default("ACT") @db.VarChar(5)
+
+  @@unique([DirectoryServiceId, ExternalUserId])
+  @@schema("identity")
+}
+
+model user_hierarchy {
+  Id           BigInt    @id
+  UserId       BigInt
+  ParentUserId BigInt?
+  Level        Int?      @default(0)
+  Path         String?   @db.VarChar(1000)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+
+  @@schema("identity")
+}
+
+model user_reset_token {
+  Id        BigInt    @id
+  UserId    BigInt
+  Token     String    @unique @db.VarChar(500)
+  ExpiresAt DateTime? @db.Timestamp(6)
+  UsedOn    DateTime? @db.Timestamp(6)
+  Status    String?   @default("ACT") @db.VarChar(5)
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model user_role {
+  Id         BigInt    @id
+  UserId     BigInt
+  RoleId     BigInt
+  ExpiresAt  DateTime? @db.Timestamp(6)
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@unique([UserId, RoleId])
+  @@schema("identity")
+}
+
+model user_session {
+  Id             BigInt    @id
+  UserId         BigInt?
+  SessionToken   String    @db.VarChar(500)
+  RefreshToken   String    @db.VarChar(500)
+  DeviceInfo     String?   @db.VarChar(500)
+  IpAddress      String?   @db.VarChar(45)
+  UserAgent      String?   @db.VarChar(1000)
+  ExpiresAt      DateTime? @db.Timestamp(6)
+  LastAccessedOn DateTime? @db.Timestamp(6)
+  RevokedOn      DateTime? @db.Timestamp(6)
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  DeviceId       String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model user_setting {
+  Id           BigInt    @id
+  UserId       BigInt
+  SettingKey   String?   @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  Editable     Boolean?  @default(false)
+
+  @@unique([UserId, SettingKey])
+  @@schema("identity")
+}
+
+model organizations {
+  Id                  BigInt    @id
+  Name                String?   @db.VarChar(255)
+  Address             String?
+  Email               String?   @db.VarChar(255)
+  PhoneNumber         String?   @unique @db.VarChar(50)
+  Website             String?   @db.VarChar(255)
+  Industry            String?   @db.VarChar(100)
+  LegalRepresentative String?   @db.VarChar(255)
+  BusinessType        String?   @db.VarChar(100)
+  TaxCode             String?   @unique @db.VarChar(100)
+  Note                String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+
+  @@schema("identity")
+}
+
+model applicant_status_log {
+  Id          BigInt    @id
+  ApplicantId BigInt
+  Status      String?   @default("ACT") @db.VarChar(5)
+  ChangedOn   DateTime? @default(now()) @db.Timestamp(6)
+  ChangedBy   String?   @db.VarChar(100)
+  Note        String?
+
+  @@schema("personnel")
+}
+
+model applicants {
+  Id                BigInt    @id
+  RecruitmentId     BigInt
+  FullName          String?   @db.VarChar(200)
+  Email             String?   @db.VarChar(100)
+  Phone             String?   @db.VarChar(20)
+  CvUrl             String?   @db.VarChar(500)
+  CoverLetterUrl    String?   @db.VarChar(500)
+  Source            String?   @db.VarChar(500)
+  ApplicationDate   DateTime? @default(now()) @db.Timestamp(6)
+  ResumeScore       Decimal?  @db.Decimal
+  CoverLetterScore  Decimal?  @db.Decimal
+  InterviewScore    Decimal?  @db.Decimal
+  OverallScore      Decimal?  @db.Decimal
+  ExpectedSalary    Decimal?  @db.Decimal
+  CurrentSalary     Decimal?  @db.Decimal
+  Notes             String?
+  RejectionReason   String?
+  RejectionDate     DateTime? @db.Timestamp(6)
+  RejectionBy       BigInt?
+  RecruitmentStatus String?   @default("PND") @db.VarChar(20)
+  InterviewStatus   String?   @default("PND") @db.VarChar(20)
+  OfferId           BigInt?
+  EmployeeId        BigInt?
+  Status            String?   @default("NEW") @db.VarChar(5)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@unique([RecruitmentId, Email, ApplicationDate])
+  @@schema("personnel")
+}
+
+model attendance_record {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  CheckedOn       DateTime? @db.Timestamp(6)
+  AttendanceType  String?   @db.VarChar(20)
+  VenueCode       String?   @db.VarChar(20)
+  Latitude        Decimal?  @db.Decimal
+  Longitude       Decimal?  @db.Decimal
+  Altitude        Decimal?  @db.Decimal
+  DeviceId        String?   @db.VarChar(100)
+  DeviceType      String?   @db.VarChar(50)
+  DeviceName      String?   @db.VarChar(100)
+  DeviceOS        String?   @db.VarChar(50)
+  DeviceOSVersion String?   @db.VarChar(50)
+  DeviceIP        String?   @db.VarChar(50)
+  WorkInOffice    Boolean?  @default(false)
+  Status          String?   @default("PRE") @db.VarChar(5)
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model benefits {
+  Id                  BigInt    @id
+  Code                String?   @unique @db.VarChar(20)
+  Name                String?   @db.VarChar(100)
+  Description         String?
+  BenefitType         String?   @db.VarChar(50)
+  EligibilityCriteria String?
+  Amount              Decimal?  @db.Decimal
+  Period              String?   @db.VarChar(20)
+  Provider            String?   @db.VarChar(200)
+  ProviderContact     String?   @db.VarChar(200)
+  ProviderUrl         String?   @db.VarChar(500)
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedBy           String?   @db.VarChar(100)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model contract_template {
+  Id                     BigInt    @id
+  ContractType           String?   @db.VarChar(100)
+  ContractCode           String    @unique @db.VarChar(20)
+  PartyA                 String?   @db.VarChar(200)
+  PartyB                 String?   @db.VarChar(200)
+  ContractTitle          String?   @db.VarChar(200)
+  FundamentalTerms       String?
+  SalaryTerms            String?
+  AllowanceTerms         String?
+  BenefitTerms           String?
+  WorkTerms              String?
+  LeaveTerms             String?
+  TerminationTerms       String?
+  ConfidentialityTerms   String?
+  NonCompeteTerms        String?
+  DisputeResolutionTerms String?
+  OtherTerms             String?
+  GoverningLaw           String?   @db.VarChar(500)
+  Status                 String    @default("ACT") @db.VarChar(5)
+  CreatedBy              String?   @db.VarChar(100)
+  CreatedOn              DateTime  @default(now()) @db.Timestamp(6)
+  ModifiedBy             String?   @db.VarChar(100)
+  ModifiedOn             DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model departments {
+  Id             BigInt    @id
+  Code           String?   @unique @db.VarChar(20)
+  Name           String?   @db.VarChar(200)
+  ParentId       BigInt?
+  Level          Int?
+  DepartmentType String?   @db.VarChar(50)
+  Location       String?   @db.VarChar(200)
+  Description    String?
+  LeaderId       BigInt?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model employee_account {
+  Id                BigInt    @id
+  EmployeeId        BigInt
+  AccountType       String?   @db.VarChar(100)
+  AccountValue      String?   @db.VarChar(200)
+  AccountName       String?   @db.VarChar(200)
+  AccountSupplierID String?   @db.VarChar(200)
+  IsExternal        Boolean?  @default(false)
+  Description       String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  IsDefault         Boolean?  @default(false)
+
+  @@unique([EmployeeId, AccountType, AccountValue, AccountSupplierID])
+  @@schema("personnel")
+}
+
+model employee_benefit {
+  Id            BigInt    @id
+  EmployeeId    BigInt
+  BenefitId     BigInt
+  EffectiveFrom DateTime? @db.Date
+  EffectiveTo   DateTime? @db.Date
+  Status        String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy    BigInt?
+  ApprovedOn    DateTime? @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, BenefitId, EffectiveFrom])
+  @@schema("personnel")
+}
+
+model employee_chat {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  ChatType        String?   @db.VarChar(100)
+  ChatAccount     String?   @db.VarChar(200)
+  ChatName        String?   @db.VarChar(200)
+  ChatSupplierID  String?   @db.VarChar(200)
+  ChatUrl         String?   @db.VarChar(500)
+  ChatDisplayName String?   @db.VarChar(200)
+  IsMajor         Boolean?  @default(false)
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  IsDefault       Boolean?  @default(false)
+
+  @@unique([EmployeeId, ChatType, ChatAccount])
+  @@schema("personnel")
+}
+
+model employee_contract {
+  Id                      BigInt    @id
+  EmployeeId              BigInt
+  ContractNumber          String?   @unique @db.VarChar(50)
+  PartyA                  String?   @db.VarChar(200)
+  PartyB                  String?   @db.VarChar(200)
+  Appendix                String?
+  ContractDetails         String?
+  StartDate               DateTime? @db.Date
+  EndDate                 DateTime? @db.Date
+  WarningDaysBeforeExpiry Int?      @default(30)
+  FileUrl                 String?   @db.VarChar(500)
+  ElectronicSignature     String?
+  Status                  String?   @default("ACT") @db.VarChar(5)
+  CreatedBy               String?   @db.VarChar(100)
+  CreatedOn               DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy              String?   @db.VarChar(100)
+  ModifiedOn              DateTime? @db.Timestamp(6)
+  ContractTemplateId      BigInt?
+
+  @@schema("personnel")
+}
+
+model employee_contract_detail {
+  Id            BigInt    @id
+  ContractId    BigInt
+  ClauseNumber  String?   @db.VarChar(20)
+  ClauseType    String?   @db.VarChar(50)
+  ClauseTitle   String?   @db.VarChar(200)
+  ClauseContent String?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([ContractId, ClauseType, ClauseNumber])
+  @@schema("personnel")
+}
+
+model employee_document {
+  Id             BigInt    @id
+  EmployeeId     BigInt
+  DocumentType   String?   @db.VarChar(100)
+  Title          String?   @db.VarChar(500)
+  StartDate      DateTime? @db.Date
+  EndDate        DateTime? @db.Date
+  DocumentNumber String?   @db.VarChar(100)
+  FileName       String?   @db.VarChar(200)
+  FileType       String?   @db.VarChar(200)
+  FileUrl        String?   @db.VarChar(500)
+  Description    String?
+  IssuedDate     DateTime? @db.Date
+  IssuedBy       String?   @db.VarChar(500)
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model employee_education {
+  Id                  BigInt    @id
+  EmployeeId          BigInt
+  DegreeName          String    @db.VarChar(200)
+  DegreeCode          String?   @db.VarChar(50)
+  CertificateNumber   String?   @db.VarChar(100)
+  Major               String?   @db.VarChar(200)
+  FieldOfStudyCode    String?   @db.VarChar(50)
+  EducationLevel      String?   @db.VarChar(50)
+  Institution         String?   @db.VarChar(200)
+  InstitutionLocation String?   @db.VarChar(200)
+  StudyMode           String?   @db.VarChar(50)
+  StartDate           DateTime? @db.Date
+  EndDate             DateTime? @db.Date
+  GraduationYear      Int?
+  GPA                 String?   @db.VarChar(20)
+  AcademicResult      String?   @db.VarChar(50)
+  Description         String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedBy           String?   @db.VarChar(100)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, DegreeName, Institution, StartDate])
+  @@schema("personnel")
+}
+
+model employee_experience {
+  Id                    BigInt    @id
+  EmployeeId            BigInt
+  OrgName               String?   @db.VarChar(200)
+  OrgType               String?   @db.VarChar(50)
+  Occupation            String?   @db.VarChar(500)
+  MajorResponsibilities String?
+  Achievements          String?
+  StartDate             DateTime? @db.Date
+  EndDate               DateTime? @db.Date
+  Location              String?   @db.VarChar(200)
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedBy             String?   @db.VarChar(100)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, OrgName, Occupation, StartDate])
+  @@schema("personnel")
+}
+
+model employee_leave_balance {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  LeaveId         BigInt
+  ForYear         Int?
+  Unit            String?   @db.VarChar(10)
+  RemainingAmt    Int?
+  UsedAmt         Int?
+  AccruedAmt      Int?
+  CarryForwardAmt Int?
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, LeaveId, ForYear])
+  @@schema("personnel")
+}
+
+model employee_position {
+  Id           BigInt    @id
+  EmployeeId   BigInt
+  PositionId   BigInt?
+  DepartmentId BigInt?
+  ManagerId    BigInt?
+  BuddyId      BigInt?
+  ContractId   BigInt?
+  StartDate    DateTime? @db.Date
+  EndDate      DateTime? @db.Date
+  IsProbation  Boolean?  @default(false)
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedBy    String?   @db.VarChar(100)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, PositionId, DepartmentId, StartDate])
+  @@schema("personnel")
+}
+
+model employee_relative {
+  Id                 BigInt    @id
+  EmployeeId         BigInt
+  Name               String?   @db.VarChar(100)
+  Relationship       String?   @db.VarChar(50)
+  Email              String?   @db.VarChar(200)
+  Phone              String?   @db.VarChar(20)
+  Address            String?
+  IsEmergencyContact Boolean?  @default(false)
+  Status             String?   @default("ACT") @db.VarChar(5)
+  CreatedBy          String?   @db.VarChar(100)
+  CreatedOn          DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy         String?   @db.VarChar(100)
+  ModifiedOn         DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model employee_salary {
+  Id            BigInt    @id
+  EmployeeId    BigInt
+  BaseSalary    Decimal?  @db.Decimal
+  Allowance     Decimal?  @db.Decimal
+  EffectiveFrom DateTime? @db.Date
+  EffectiveTo   DateTime? @db.Date
+  SalaryId      BigInt?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, SalaryId, EffectiveFrom])
+  @@schema("personnel")
+}
+
+model employees {
+  Id            BigInt    @id
+  UserId        BigInt?
+  UserName      String?   @db.VarChar(100)
+  EmployeeCode  String?   @unique @db.VarChar(20)
+  FirstName     String?   @db.VarChar(100)
+  LastName      String?   @db.VarChar(100)
+  FullName      String?   @default(dbgenerated("(((\"FirstName\")::text || ' '::text) || (\"LastName\")::text)")) @db.VarChar(200)
+  DateOfBirth   DateTime? @db.Date
+  Gender        String?   @db.VarChar(10)
+  NationalId    String?   @unique @db.VarChar(20)
+  Address       String?
+  Phone         String?   @unique @db.VarChar(20)
+  Email         String?   @unique @db.VarChar(100)
+  MaritalStatus String?   @default("SGL") @db.VarChar(5)
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model holidays {
+  Id          BigInt    @id
+  HolidayName String?   @db.VarChar(50)
+  HolidayDate DateTime? @db.Date
+  Year        Int?
+  Description String?
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedBy   String?   @db.VarChar(100)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+
+  @@unique([HolidayName, HolidayDate])
+  @@schema("personnel")
+}
+
+model interview_schedule {
+  Id                BigInt    @id
+  ApplicantId       BigInt
+  InterviewRound    Int?
+  InterviewerIds    BigInt[]
+  ScheduledDate     DateTime? @db.Timestamp(6)
+  ActualDate        DateTime? @db.Timestamp(6)
+  Duration          Int?
+  InterviewType     String?   @db.VarChar(50)
+  InterviewMode     String?   @db.VarChar(20)
+  InterviewContent  String?
+  InterviewScore    Decimal?  @db.Decimal
+  InterviewResult   String?   @db.VarChar(50)
+  Feedback          String?
+  InterviewLocation String?   @db.VarChar(200)
+  InterviewLink     String?   @db.VarChar(500)
+  InterviewPlatform String?   @db.VarChar(100)
+  InterviewNotes    String?
+  Status            String?   @default("PND") @db.VarChar(5)
+  Notes             String?
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@unique([ApplicantId, InterviewRound, ScheduledDate])
+  @@schema("personnel")
+}
+
+model job_posting {
+  Id            BigInt    @id
+  RequisitionId BigInt
+  Title         String?   @db.VarChar(200)
+  Content       String?
+  PostingDate   DateTime? @db.Date
+  ClosingDate   DateTime? @db.Date
+  PostedBy      BigInt?
+  Status        String?   @default("PND") @db.VarChar(5)
+  ApprovalDate  DateTime? @db.Timestamp(6)
+  ApprovalBy    BigInt?
+  CreatedBy     String?   @db.VarChar(100)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+
+  @@unique([RequisitionId, Title, PostingDate])
+  @@schema("personnel")
+}
+
+model leave {
+  Id              BigInt    @id
+  Code            String?   @unique @db.VarChar(20)
+  Name            String?   @db.VarChar(100)
+  LeaveType       String?   @db.VarChar(50)
+  IsOT            Boolean?  @default(false)
+  Unit            String?   @db.VarChar(10)
+  EmployeeType    String?   @db.VarChar(50)
+  Description     String?
+  MaxHoursPerYear Int?
+  MaxDaysPerYear  Int?
+  IsPaid          Boolean?  @default(true)
+  IsCarryForward  Boolean?  @default(false)
+  IsAccrual       Boolean?  @default(false)
+  IsMandatory     Boolean?  @default(false)
+  IsEmergency     Boolean?  @default(false)
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model leave_request {
+  Id             BigInt    @id
+  EmployeeId     BigInt
+  LeaveTypeId    BigInt
+  FromTime       DateTime? @db.Timestamp(6)
+  ToTime         DateTime? @db.Timestamp(6)
+  IsOT           Boolean?  @default(false)
+  Reason         String?
+  Status         String?   @default("PND") @db.VarChar(5)
+  ApprovalFlowId BigInt?
+  ApprovedBy     BigInt?
+  ApprovedOn     DateTime? @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, LeaveTypeId, FromTime, ToTime])
+  @@schema("personnel")
+}
+
+model offer_letter {
+  Id               BigInt    @id
+  ApplicantId      BigInt
+  PositionId       BigInt?
+  OfferDate        DateTime? @db.Date
+  SalaryOffer      Decimal?  @db.Decimal
+  OfferContent     String?
+  Status           String?   @default("PND") @db.VarChar(5)
+  FileUrl          String?   @db.VarChar(500)
+  ApprovalFlowId   BigInt?
+  ApprovalStatus   String?   @default("PND") @db.VarChar(20)
+  ApprovalComments String?
+  ApprovalDate     DateTime? @db.Timestamp(6)
+  ApprovedBy       BigInt?
+  Accepted         Boolean?  @default(false)
+  AcceptedDate     DateTime? @db.Timestamp(6)
+  AcceptedBy       BigInt?
+  RejectionReason  String?
+  RejectionDate    DateTime? @db.Timestamp(6)
+  RejectionBy      BigInt?
+  RejectionStatus  String?   @default("PND") @db.VarChar(20)
+  OnboardingStatus String?   @default("PND") @db.VarChar(20)
+  OnboardingDate   DateTime? @db.Timestamp(6)
+  OnboardingBy     BigInt?
+  OnboardingNotes  String?
+  OfferMode        String?   @db.VarChar(20)
+  OfferLink        String?   @db.VarChar(500)
+  OfferPlatform    String?   @db.VarChar(100)
+  OfferNotes       String?
+  CreatedBy        String?   @db.VarChar(100)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+
+  @@unique([ApplicantId, PositionId, OfferDate])
+  @@schema("personnel")
+}
+
+model payroll_detail {
+  Id           BigInt    @id
+  PayrollId    BigInt
+  PayComponent String?   @db.VarChar(50)
+  Amount       Decimal?  @default(0) @db.Decimal
+  Description  String?
+  ReferenceId  String?   @db.VarChar(200)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy   BigInt?
+  ApprovedOn   DateTime? @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+
+  @@unique([PayrollId, PayComponent], map: "payroll_detail_PayrollId_PayType_key")
+  @@schema("personnel")
+}
+
+model payrolls {
+  Id             BigInt    @id
+  PayrollMonth   DateTime? @db.Date
+  EmployeeId     BigInt
+  BaseSalary     Decimal?  @default(0) @db.Decimal
+  OvertimePay    Decimal?  @default(0) @db.Decimal
+  Bonus          Decimal?  @default(0) @db.Decimal
+  Deductions     Decimal?  @default(0) @db.Decimal
+  Insurance      Decimal?  @default(0) @db.Decimal
+  Tax            Decimal?  @default(0) @db.Decimal
+  NetPay         Decimal?  @default(0) @db.Decimal
+  PayslipUrl     String?   @db.VarChar(500)
+  Status         String?   @default("PND") @db.VarChar(5)
+  ApprovalFlowId BigInt?
+  ApprovedBy     BigInt?
+  ApprovedOn     DateTime? @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, PayrollMonth])
+  @@schema("personnel")
+}
+
+model performance_cycle {
+  Id                    BigInt    @id
+  Name                  String?   @db.VarChar(100)
+  StartDate             DateTime? @db.Date
+  EndDate               DateTime? @db.Date
+  Period                String?   @db.VarChar(50)
+  PerformanceReviewType String?   @db.VarChar(50)
+  Description           String?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedBy             String?   @db.VarChar(100)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model performance_goal {
+  Id              BigInt    @id
+  EmployeeId      BigInt
+  CycleId         BigInt
+  GoalTitle       String?   @db.VarChar(200)
+  GoalType        String?   @db.VarChar(50)
+  GoalCategory    String?   @db.VarChar(50)
+  GoalStatus      String?   @db.VarChar(20)
+  GoalWeight      Decimal?  @db.Decimal
+  GoalPriority    String?   @db.VarChar(20)
+  GoalProgress    Decimal?  @db.Decimal
+  GoalComments    String?
+  GoalDescription String?
+  Status          String?   @default("PND") @db.VarChar(5)
+  KpiValue        Decimal?  @db.Decimal
+  OkrValue        Decimal?  @db.Decimal
+  SelfRating      Decimal?  @db.Decimal
+  SelfComments    String?
+  CreatedBy       String?   @db.VarChar(100)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, CycleId, GoalTitle])
+  @@schema("personnel")
+}
+
+model performance_result {
+  Id                   BigInt    @id
+  EmployeeId           BigInt
+  CycleId              BigInt
+  FinalScore           Decimal?  @db.Decimal
+  FinalComments        String?
+  PromotionRecommended Boolean?  @default(false)
+  BonusRecommended     Decimal?  @default(0) @db.Decimal
+  Status               String?   @default("ACT") @db.VarChar(5)
+  ApprovalFlowId       BigInt?
+  ApprovedBy           BigInt?
+  ApprovedOn           DateTime? @db.Timestamp(6)
+  CreatedBy            String?   @db.VarChar(100)
+  CreatedOn            DateTime  @default(now()) @db.Timestamp(6)
+  ModifiedBy           String?   @db.VarChar(100)
+  ModifiedOn           DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, CycleId])
+  @@schema("personnel")
+}
+
+model performance_review {
+  Id         BigInt    @id
+  EmployeeId BigInt
+  CycleId    BigInt
+  ReviewerId BigInt
+  ReviewType String?   @db.VarChar(50)
+  Rating     Decimal?  @default(0) @db.Decimal
+  Comments   String?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedBy  String?   @db.VarChar(100)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, CycleId, ReviewerId, ReviewType])
+  @@schema("personnel")
+}
+
+model positions {
+  Id                BigInt    @id
+  Code              String?   @unique @db.VarChar(20)
+  Title             String?   @db.VarChar(200)
+  JobPurpose        String?
+  JobDescription    String?
+  Responsibilities  String?
+  Requirements      String?
+  Skills            String?
+  Qualifications    String?
+  Kpi               String?
+  WorkingConditions String?
+  WorkingType       String?   @db.VarChar(20)
+  SalaryRange       String?   @db.VarChar(100)
+  WorkLevel         String?   @db.VarChar(20)
+  ManagementLevel   String?   @db.VarChar(20)
+  SalaryStructureId BigInt?
+  Authority         String?
+  Benefits          String?
+  Notes             String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model recruitment {
+  Id                  BigInt    @id
+  DepartmentId        BigInt
+  PositionId          BigInt
+  RequestedBy         BigInt?
+  NumberOfVacancies   Int?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  ApprovalFlowId      BigInt?
+  ApprovalStatus      String?   @default("PND") @db.VarChar(20)
+  ApprovalComments    String?
+  ApprovalDate        DateTime? @db.Timestamp(6)
+  ApprovalBy          BigInt?
+  RequisitionDate     DateTime? @db.Date
+  Justification       String?
+  Budget              Decimal?  @db.Decimal
+  ExpectedJoiningDate DateTime? @db.Date
+  Priority            String?   @db.VarChar(20)
+  Notes               String?
+  CreatedBy           String?   @db.VarChar(100)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model salary {
+  Id          BigInt    @id
+  Code        String?   @unique @db.VarChar(20)
+  Name        String?   @db.VarChar(100)
+  Description String?
+  CreatedBy   String?   @db.VarChar(100)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model shifts {
+  Id           BigInt    @id
+  Code         String?   @unique @db.VarChar(20)
+  Name         String?   @db.VarChar(100)
+  ShiftsType   String?   @db.VarChar(50)
+  DayType      String?   @db.VarChar(50)
+  EmployeeType String?   @db.VarChar(50)
+  StartTime    DateTime? @db.Time(6)
+  EndTime      DateTime? @db.Time(6)
+  Description  String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedBy    String?   @db.VarChar(100)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model timekeeping {
+  Id         BigInt    @id
+  EmployeeId BigInt
+  Month      Int?
+  Year       Int?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy BigInt?
+  ApprovedOn DateTime? @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+
+  @@unique([EmployeeId, Month, Year])
+  @@schema("personnel")
+}
+
+model timekeeping_detail {
+  Id                BigInt
+  TimeKeepingId     BigInt
+  Day               DateTime? @db.Date
+  Month             Int?
+  Year              Int?
+  DayOfWeek         String?   @db.VarChar(10)
+  DayType           String?   @db.VarChar(20)
+  TotalWorkingHours Decimal?  @db.Decimal
+  TotalLeaveHours   Decimal?  @db.Decimal
+  TotalOT150Hours   Decimal?  @default(0) @db.Decimal
+  TotalOT200Hours   Decimal?  @default(0) @db.Decimal
+  TotalOT300Hours   Decimal?  @default(0) @db.Decimal
+  Note              String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  ApprovedBy        BigInt?
+  ApprovedOn        DateTime? @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+
+  @@id([Id, TimeKeepingId])
+  @@unique([TimeKeepingId, Day, Month, Year])
+  @@schema("personnel")
+}
+
+model training_course {
+  Id                   BigInt    @id
+  Code                 String?   @unique @db.VarChar(20)
+  Name                 String?   @db.VarChar(200)
+  CourseType           String?   @db.VarChar(50)
+  CourseCategory       String?   @db.VarChar(50)
+  CourseLevel          String?   @db.VarChar(50)
+  TargetAudience       String?   @db.VarChar(200)
+  Prerequisites        String?
+  LearningObjectives   String?
+  LearningOutcomes     String?
+  CourseContent        String?
+  CourseFormat         String?   @db.VarChar(50)
+  CourseMode           String?   @db.VarChar(50)
+  CourseLanguage       String?   @db.VarChar(50)
+  CourseUrl            String?   @db.VarChar(500)
+  CourseMaterial       String?
+  Description          String?
+  Provider             String?   @db.VarChar(200)
+  Duration             Int?
+  DurationUnit         String?   @db.VarChar(20)
+  Cost                 Decimal?  @default(0) @db.Decimal
+  Currency             String?   @db.VarChar(20)
+  Status               String?   @default("ACT") @db.VarChar(5)
+  IsInHouse            Boolean?  @default(false)
+  IsCertification      Boolean?  @default(false)
+  CertificationDetails String?
+  IsMandatory          Boolean?  @default(false)
+  IsRecommended        Boolean?  @default(false)
+  CreatedBy            String?   @db.VarChar(100)
+  CreatedOn            DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy           String?   @db.VarChar(100)
+  ModifiedOn           DateTime? @db.Timestamp(6)
+
+  @@schema("personnel")
+}
+
+model training_enrollment {
+  Id                    BigInt    @id
+  PlanId                BigInt
+  EmployeeId            BigInt
+  EnrollmentStatus      String?   @default("ENR") @db.VarChar(5)
+  CostingForEmployee    Decimal?  @default(0) @db.Decimal
+  Currency              String?   @db.VarChar(20)
+  EnrollmentDate        DateTime? @default(now()) @db.Timestamp(6)
+  CompletionDate        DateTime? @db.Timestamp(6)
+  Result                String?   @db.VarChar(20)
+  ResultDetails         String?
+  CertificationRequired Boolean?  @default(false)
+  CertificationUrl      String?   @db.VarChar(500)
+  CertificationStatus   String?   @db.VarChar(20)
+  CertificationDate     DateTime? @db.Timestamp(6)
+  CertificationBy       BigInt?
+  Feedback              String?
+  FeedbackRating        Decimal?  @db.Decimal
+  FeedbackComments      String?
+  FeedbackDate          DateTime? @db.Timestamp(6)
+  FeedbackBy            BigInt?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedBy             String?   @db.VarChar(100)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+
+  @@unique([PlanId, EmployeeId])
+  @@schema("personnel")
+}
+
+model training_plan {
+  Id               BigInt    @id
+  CourseId         BigInt
+  PlannedStartDate DateTime? @db.Date
+  PlannedEndDate   DateTime? @db.Date
+  TotalEmployees   Int?
+  Budget           Decimal?  @default(0) @db.Decimal
+  Currency         String?   @db.VarChar(20)
+  ApprovedBudget   Decimal?  @default(0) @db.Decimal
+  ApprovalFlowId   BigInt?
+  ApprovedBy       BigInt?
+  ApprovedOn       DateTime? @db.Timestamp(6)
+  Status           String?   @default("PND") @db.VarChar(5)
+  CreatedBy        String?   @db.VarChar(100)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+
+  @@unique([CourseId, PlannedStartDate])
+  @@schema("personnel")
+}
+
+model attachments {
+  Id        BigInt    @id
+  RefType   String?   @db.VarChar(50)
+  RefId     BigInt?
+  FileName  String?   @db.VarChar(255)
+  FileUrl   String?   @db.VarChar(255)
+  FileType  String?   @db.VarChar(50)
+  Note      String?
+  CreatedOn DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model batch_history {
+  Id         BigInt    @id
+  BatchId    BigInt?
+  ActionType String?   @db.VarChar(50)
+  RefId      BigInt?
+  RefType    String?   @db.VarChar(50)
+  Quantity   Decimal?  @db.Decimal
+  ActionDate DateTime? @default(now()) @db.Timestamp(6)
+  Note       String?
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model batch_variant {
+  Id         BigInt    @id
+  BatchId    BigInt?
+  Attribute  String?   @db.VarChar(100)
+  Value      String?   @db.VarChar(100)
+  Note       String?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model batches {
+  Id             BigInt    @id
+  ProductId      BigInt?
+  BatchCode      String?   @unique @db.VarChar(50)
+  ProductionDate DateTime? @db.Date
+  ExpiryDate     DateTime? @db.Date
+  Quantity       Decimal?  @db.Decimal
+  UOM            String?   @db.VarChar(50)
+  SerialNumber   String?   @db.VarChar(100)
+  ImageUrl       String?   @db.VarChar(255)
+  Note           String?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model export_voucher {
+  Id                BigInt    @id
+  EmployeeId        BigInt?
+  OrderId           BigInt?
+  WarehouseId       BigInt?
+  IsInternal        Boolean?  @default(false)
+  ImportWarehouseId BigInt?
+  ExportType        String?   @db.VarChar(50)
+  VoucherCode       String?   @unique @db.VarChar(50)
+  VoucherDate       DateTime? @db.Date
+  Freight           Decimal?  @default(0) @db.Decimal
+  SubtotalBT        Decimal?  @db.Decimal
+  DiscountBT        Decimal?  @db.Decimal
+  DiscountType      String?   @db.VarChar(50)
+  DiscountId        BigInt?
+  TotalAT           Decimal?  @db.Decimal
+  Currency          String?   @default("VND") @db.VarChar(10)
+  Status            String?   @default("PND") @db.VarChar(5)
+  Note              String?
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model export_voucher_detail {
+  Id              BigInt    @id
+  ExportVoucherId BigInt?
+  ProductId       BigInt?
+  BatchId         BigInt?
+  ExpiryDate      DateTime? @db.Date
+  SerialNumber    String?   @db.VarChar(100)
+  Quantity        Decimal?  @db.Decimal
+  UOM             String?   @db.VarChar(50)
+  PriceBT         Decimal?  @db.Decimal
+  TotalBT         Decimal?  @db.Decimal
+  DiscountType    String?   @db.VarChar(50)
+  DiscountId      BigInt?
+  DiscountBT      Decimal?  @db.Decimal
+  Tax             Decimal?  @db.Decimal
+  TotalAT         Decimal?  @db.Decimal
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model export_voucher_detail_document {
+  Id                    BigInt    @id
+  ExportVoucherDetailId BigInt?
+  DocumentType          String?   @db.VarChar(50)
+  DocumentUrl           String?   @db.VarChar(255)
+  DocumentName          String?   @db.VarChar(255)
+  DocumentDate          DateTime? @db.Date
+  Note                  String?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy             String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model export_voucher_detail_variant {
+  Id                    BigInt    @id
+  ExportVoucherDetailId BigInt?
+  Attribute             String?   @db.VarChar(100)
+  Value                 String?   @db.VarChar(100)
+  Note                  String?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy             String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model import_voucher {
+  Id              BigInt    @id
+  EmployeeId      BigInt?
+  ReceiptId       BigInt?
+  IsInternal      Boolean?  @default(false)
+  ExportVoucherId BigInt?
+  VoucherCode     String?   @unique @db.VarChar(50)
+  WarehouseId     BigInt?
+  Url             String?   @db.VarChar(255)
+  VoucherDate     DateTime? @db.Date
+  ImportType      String?   @db.VarChar(50)
+  Freight         Decimal?  @db.Decimal
+  SubtotalBT      Decimal?  @db.Decimal
+  DiscountBT      Decimal?  @db.Decimal
+  DiscountType    String?   @db.VarChar(50)
+  DiscountId      BigInt?
+  TotalAT         Decimal?  @db.Decimal
+  Currency        String?   @default("VND") @db.VarChar(10)
+  Status          String?   @default("PND") @db.VarChar(5)
+  Note            String?
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model import_voucher_detail {
+  Id                  BigInt    @id
+  ImportVoucherId     BigInt?
+  BatchId             BigInt?
+  WarehouseLocationId BigInt?
+  ExpiryDate          DateTime? @db.Date
+  SerialNumber        String?   @db.VarChar(100)
+  Quantity            Decimal?  @db.Decimal
+  UOM                 String?   @db.VarChar(50)
+  PriceBT             Decimal?  @db.Decimal
+  TotalBT             Decimal?  @db.Decimal
+  DiscountType        String?   @db.VarChar(50)
+  DiscountId          BigInt?
+  DiscountBT          Decimal?  @db.Decimal
+  Tax                 Decimal?  @db.Decimal
+  TotalAT             Decimal?  @db.Decimal
+  Note                String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model import_voucher_detail_document {
+  Id                    BigInt    @id
+  ImportVoucherDetailId BigInt?
+  DocumentType          String?   @db.VarChar(50)
+  DocumentUrl           String?   @db.VarChar(255)
+  DocumentName          String?   @db.VarChar(255)
+  DocumentDate          DateTime? @db.Date
+  Note                  String?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy             String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model import_voucher_detail_variant {
+  Id                    BigInt    @id
+  ImportVoucherDetailId BigInt?
+  Attribute             String?   @db.VarChar(100)
+  Value                 String?   @db.VarChar(100)
+  Note                  String?
+  Status                String?   @default("ACT") @db.VarChar(5)
+  CreatedOn             DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy             String?   @db.VarChar(100)
+  ModifiedOn            DateTime? @db.Timestamp(6)
+  ModifiedBy            String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model locations {
+  Id          BigInt    @id
+  Code        String?   @unique @db.VarChar(50)
+  Name        String?   @db.VarChar(255)
+  Type        String?   @db.VarChar(50)
+  Description String?
+  Level       Int?
+  PId         BigInt?
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model lost_voucher {
+  Id              BigInt    @id
+  EmployeeId      BigInt?
+  ReceiptId       BigInt?
+  IsInternal      Boolean?  @default(false)
+  ExportVoucherId BigInt?
+  VoucherCode     String?   @unique @db.VarChar(50)
+  WarehouseId     BigInt?
+  Url             String?   @db.VarChar(255)
+  VoucherDate     DateTime? @db.Date
+  LostType        String?   @db.VarChar(50)
+  Freight         Decimal?  @db.Decimal
+  SubtotalBT      Decimal?  @db.Decimal
+  DiscountBT      Decimal?  @db.Decimal
+  DiscountType    String?   @db.VarChar(50)
+  DiscountId      BigInt?
+  TotalAT         Decimal?  @db.Decimal
+  Currency        String?   @default("VND") @db.VarChar(10)
+  Status          String?   @default("PND") @db.VarChar(5)
+  Note            String?
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model lost_voucher_detail {
+  Id            BigInt    @id
+  LostVoucherId BigInt?
+  ProductId     BigInt?
+  BatchId       BigInt?
+  ExpiryDate    DateTime? @db.Date
+  SerialNumber  String?   @db.VarChar(100)
+  Quantity      Decimal?  @db.Decimal
+  UOM           String?   @db.VarChar(50)
+  PriceBT       Decimal?  @db.Decimal
+  TotalBT       Decimal?  @db.Decimal
+  DiscountType  String?   @db.VarChar(50)
+  DiscountId    BigInt?
+  DiscountBT    Decimal?  @db.Decimal
+  Tax           Decimal?  @db.Decimal
+  TotalAT       Decimal?  @db.Decimal
+  Note          String?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model purchase_order {
+  Id                BigInt    @id
+  POCode            String?   @unique @db.VarChar(50)
+  SupplierContactId BigInt?
+  EmployeeId        BigInt?
+  WarehouseId       BigInt?
+  OrderDate         DateTime? @db.Date
+  Freight           Decimal?  @db.Decimal
+  SubtotalBT        Decimal?  @db.Decimal
+  DiscountBT        Decimal?  @db.Decimal
+  DiscountType      String?   @db.VarChar(50)
+  DiscountId        BigInt?
+  TotalAT           Decimal?  @db.Decimal
+  Currency          String?   @default("VND") @db.VarChar(10)
+  Note              String?
+  Status            String?   @default("PND") @db.VarChar(5)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model purchase_order_detail {
+  Id              BigInt    @id
+  PurchaseOrderId BigInt?
+  ProductId       BigInt?
+  Quantity        Decimal?  @db.Decimal
+  UOM             String?   @db.VarChar(50)
+  PriceBT         Decimal?  @db.Decimal
+  TotalBT         Decimal?  @db.Decimal
+  DiscountType    String?   @db.VarChar(50)
+  DiscountId      BigInt?
+  DiscountBT      Decimal?  @db.Decimal
+  Tax             Decimal?  @db.Decimal
+  TotalAT         Decimal?  @db.Decimal
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model purchase_order_document {
+  Id              BigInt    @id
+  PurchaseOrderId BigInt?
+  DocumentType    String?   @db.VarChar(50)
+  DocumentUrl     String?   @db.VarChar(255)
+  DocumentName    String?   @db.VarChar(255)
+  DocumentDate    DateTime? @db.Date
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model receipt_detail {
+  Id           BigInt    @id
+  ReceiptId    BigInt?
+  ProductId    BigInt?
+  Quantity     Decimal?  @db.Decimal
+  UOM          String?   @db.VarChar(50)
+  PriceBT      Decimal?  @db.Decimal
+  TotalBT      Decimal?  @db.Decimal
+  DiscountType String?   @db.VarChar(50)
+  DiscountId   BigInt?
+  DiscountBT   Decimal?  @db.Decimal
+  Tax          Decimal?  @db.Decimal
+  TotalAT      Decimal?  @db.Decimal
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model receipt_payment {
+  Id              BigInt    @id
+  ReceiptId       BigInt?
+  URL             String?   @db.VarChar(255)
+  PaymentMethod   String?   @db.VarChar(50)
+  Amount          Decimal?  @db.Decimal
+  PaymentDate     DateTime? @db.Date
+  ReferenceNumber String?   @db.VarChar(50)
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model receipts {
+  Id            BigInt    @id
+  WarehouseId   BigInt?
+  ReceiptNumber String?   @db.VarChar(50)
+  ReceiptDate   DateTime? @db.Date
+  SupplierId    BigInt?
+  URL           String?   @db.VarChar(255)
+  Freight       Decimal?  @db.Decimal
+  SubtotalBT    Decimal?  @db.Decimal
+  DiscountBT    Decimal?  @db.Decimal
+  DiscountType  String?   @db.VarChar(50)
+  DiscountId    BigInt?
+  TotalAT       Decimal?  @db.Decimal
+  Currency      String?   @default("VND") @db.VarChar(10)
+  Type          String?   @db.VarChar(50)
+  PaymentStatus String?   @default("UNPAID") @db.VarChar(20)
+  Status        String?   @default("PND") @db.VarChar(5)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model stock_count {
+  Id          BigInt    @id
+  EmployeeId  BigInt?
+  WarehouseId BigInt?
+  CountDate   DateTime? @db.Date
+  CountType   String?   @db.VarChar(50)
+  Status      String?   @default("PND") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model stock_count_detail {
+  Id           BigInt    @id
+  StockCountId BigInt?
+  ProductId    BigInt?
+  BatchId      BigInt?
+  LocationId   BigInt?
+  UOM          String?   @db.VarChar(50)
+  SystemQty    Decimal?  @db.Decimal
+  ActualQty    Decimal?  @db.Decimal
+  Difference   Decimal?  @db.Decimal
+  Note         String?
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model stock_products {
+  Id              BigInt    @id
+  StockId         BigInt?
+  Quantity        Decimal?  @default(1) @db.Decimal
+  SerialNumber    String?   @db.VarChar(100)
+  ExpiryDate      DateTime? @db.Date
+  ManufactureDate DateTime? @db.Date
+  UOM             String?   @db.VarChar(50)
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model stocks {
+  Id                  BigInt    @id
+  WarehouseId         BigInt?
+  ProductId           BigInt?
+  BatchId             BigInt?
+  WarehouseLocationId BigInt?
+  AVGPrice            Decimal?  @db.Decimal
+  Quantity            Decimal?  @db.Decimal
+  UOM                 String?   @db.VarChar(50)
+  Note                String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+
+  @@unique([WarehouseId, ProductId, BatchId, WarehouseLocationId])
+  @@schema("inventories")
+}
+
+model stocks_outstanding {
+  Id             BigInt    @id
+  FromStockId    BigInt?
+  ToStockId      BigInt?
+  OutstandingQty Decimal?  @db.Decimal
+  Note           String?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model supplier_contact {
+  Id             BigInt    @id
+  SupplierId     BigInt?
+  ContactName    String?   @db.VarChar(255)
+  ContactEmail   String?   @db.VarChar(255)
+  ContactPhone   String?   @db.VarChar(50)
+  ContactAddress String?
+  ContactZalo    String?   @db.VarChar(50)
+  ContactRole    String?   @db.VarChar(100)
+  IsPrimary      Boolean?  @default(false)
+  Note           String?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model supplier_document {
+  Id           BigInt    @id
+  SupplierId   BigInt?
+  DocumentType String?   @db.VarChar(50)
+  DocumentUrl  String?   @db.VarChar(255)
+  DocumentName String?   @db.VarChar(255)
+  DocumentDate DateTime? @db.Date
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model supplier_variant {
+  Id         BigInt    @id
+  SupplierId BigInt?
+  Type       String?   @db.VarChar(50)
+  Attribute  String?   @db.VarChar(100)
+  Value      String?   @db.VarChar(100)
+  Note       String?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model suppliers {
+  Id             BigInt    @id
+  Name           String?   @db.VarChar(255)
+  Address        String?
+  Email          String?   @unique @db.VarChar(255)
+  PhoneNumber    String?   @unique @db.VarChar(50)
+  TaxCode        String?   @unique @db.VarChar(100)
+  ContactPerson  String?   @db.VarChar(255)
+  SupplierGroup  String?   @db.VarChar(20)
+  SupplierType   String?   @db.VarChar(20)
+  OrganizationId BigInt?
+  DebtLimit      Decimal?  @db.Decimal
+  Note           String?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model warehouse_alert {
+  Id           BigInt    @id
+  WarehouseId  BigInt?
+  ProductId    BigInt?
+  BatchId      BigInt?
+  AlertType    String?   @db.VarChar(50)
+  AlertLevel   String?   @db.VarChar(50)
+  AlertMessage String?
+  Alerted      Boolean?  @default(false)
+  AlertDate    DateTime? @db.Date
+  Description  String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model warehouse_location {
+  Id               BigInt    @id
+  WarehouseId      BigInt?
+  Code             String?   @unique @db.VarChar(50)
+  Name             String?   @db.VarChar(255)
+  Description      String?
+  Type             String?   @db.VarChar(50)
+  Level            Int?
+  PId              BigInt?
+  Capacity         Decimal?  @db.Decimal
+  CurrentLoad      Decimal?  @default(0) @db.Decimal
+  NumberOfChildren Decimal?  @db.Decimal
+  Note             String?
+  Status           String?   @default("ACT") @db.VarChar(5)
+  CreatedOn        DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy        String?   @db.VarChar(100)
+  ModifiedOn       DateTime? @db.Timestamp(6)
+  ModifiedBy       String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model warehouse_setting {
+  Id           BigInt    @id
+  WarehouseId  BigInt?
+  SettingKey   String?   @db.VarChar(100)
+  SettingValue String?
+  Description  String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model warehouses {
+  Id           BigInt    @id
+  Name         String?   @db.VarChar(255)
+  Description  String?
+  Code         String?   @unique @db.VarChar(50)
+  DepartmentId BigInt?
+  LocationId   BigInt?
+  Type         String?   @db.VarChar(50)
+  Address      String?
+  Capacity     Decimal?  @db.Decimal
+  CurrentLoad  Decimal?  @default(0) @db.Decimal
+  Manager      String?   @db.VarChar(100)
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("inventories")
+}
+
+model categories {
+  Id           Int       @id @default(autoincrement())
+  Name         String?   @db.VarChar(255)
+  PId          BigInt?
+  CategoryCode String?   @unique @db.VarChar(50)
+  Description  String?
+  Note         String?
+  Level        Int?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model customer_address {
+  Id                BigInt    @id
+  CustomerId        BigInt?
+  Address           String?
+  ContactPerson     String?   @db.VarChar(255)
+  PhoneNumber       String?   @db.VarChar(50)
+  IsDeliveryAddress Boolean?  @default(true)
+  Latitude          Decimal?  @db.Decimal
+  Longitude         Decimal?  @db.Decimal
+  PostalCode        String?   @db.VarChar(20)
+  IsDefault         Boolean?  @default(false)
+  Note              String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model customer_organization {
+  Id             BigInt    @id
+  CustomerId     BigInt?
+  OrganizationId BigInt?
+  IsTaxable      Boolean?  @default(true)
+  Position       String?   @db.VarChar(100)
+  FromDate       DateTime? @db.Date
+  Note           String?
+  Status         String?   @default("ACT") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model customer_point {
+  Id          BigInt    @id
+  CustomerId  BigInt?
+  Year        Int?
+  TotalPoints Int?      @default(0)
+  Rank        String?   @db.VarChar(50)
+  LastUpdated DateTime? @default(now()) @db.Timestamp(6)
+  Note        String?
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model customer_point_detail {
+  Id              BigInt    @id
+  CustomerId      BigInt?
+  TransactionDate DateTime? @default(now()) @db.Timestamp(6)
+  Points          Int?
+  Amount          Decimal?  @db.Decimal
+  TransactionType String?   @db.VarChar(50)
+  Description     String?
+  Note            String?
+  Status          String?   @default("ACT") @db.VarChar(5)
+  RefId           BigInt?
+  RefType         String?   @db.VarChar(50)
+  CreatedOn       DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy       String?   @db.VarChar(100)
+  ModifiedOn      DateTime? @db.Timestamp(6)
+  ModifiedBy      String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model customers {
+  Id            BigInt    @id
+  Name          String?   @db.VarChar(255)
+  Address       String?
+  Email         String?   @unique @db.VarChar(255)
+  PhoneNumber   String?   @unique @db.VarChar(50)
+  TaxCode       String?   @unique @db.VarChar(100)
+  ContactPerson String?   @db.VarChar(255)
+  CustomerGroup String?   @db.VarChar(20)
+  CustomerType  String?   @db.VarChar(20)
+  DebtLimit     Decimal?  @db.Decimal
+  Note          String?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+  CustomerCode  String?   @unique @db.VarChar(50)
+
+  @@unique([Email, Name, Status], map: "customers_email_name_status_uk")
+  @@unique([Name, PhoneNumber, Status], map: "customers_name_phone_status_uk")
+  @@schema("sales")
+}
+
+model discounts {
+  Id            BigInt    @id
+  Name          String?   @db.VarChar(255)
+  Description   String?
+  ProductId     BigInt?
+  DiscountType  String?   @db.VarChar(50)
+  MinQuantity   Decimal?  @db.Decimal
+  DiscountValue Decimal?  @db.Decimal
+  ValidFrom     DateTime? @db.Date
+  ValidTo       DateTime? @db.Date
+  Note          String?
+  Status        String?   @default("ACT") @db.VarChar(5)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model invoice_detail {
+  Id           BigInt    @id
+  InvoiceId    BigInt?
+  ProductId    BigInt?
+  Quantity     Decimal?  @db.Decimal
+  PriceBT      Decimal?  @db.Decimal
+  TotalBT      Decimal?  @db.Decimal
+  DiscountType String?   @db.VarChar(50)
+  DiscountId   BigInt?
+  DiscountBT   Decimal?  @db.Decimal
+  Tax          Decimal?  @db.Decimal
+  TotalAT      Decimal?  @db.Decimal
+  Note         String?
+  Status       String?   @default("PND") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model invoices {
+  Id             BigInt    @id
+  CustomerId     BigInt?
+  EmployeeId     BigInt?
+  Channel        String?   @db.VarChar(50)
+  ShopId         BigInt?
+  Freight        Decimal?  @db.Decimal
+  SubtotalBT     Decimal?  @db.Decimal
+  DiscountBT     Decimal?  @db.Decimal
+  DiscountType   String?   @db.VarChar(50)
+  DiscountId     BigInt?
+  TotalAT        Decimal?  @db.Decimal
+  Currency       String?   @default("VND") @db.VarChar(10)
+  Note           String?
+  Status         String?   @default("PND") @db.VarChar(5)
+  ShippingStatus String?   @default("PND") @db.VarChar(5)
+  PaymentStatus  String?   @default("PND") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  TotalTax       Decimal?  @db.Decimal
+  InvoiceCode    String?   @unique @db.VarChar(50)
+
+  @@schema("sales")
+}
+
+model order_delivery {
+  Id                  BigInt    @id
+  OrderId             BigInt?
+  DeliveryTime        DateTime? @db.Timestamp(6)
+  DeliveryBy          String?   @db.VarChar(100)
+  DeliveryServiceId   BigInt?
+  DeliveryServiceName String?   @db.VarChar(255)
+  IsInternal          Boolean?  @default(false)
+  DeliveryAddress     String?
+  DeliverContact      String?   @db.VarChar(255)
+  ContactPhone        String?   @db.VarChar(50)
+  DeliveryStatus      String?   @default("PND") @db.VarChar(5)
+  Note                String?
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  Freight             Decimal?  @db.Decimal
+  FreightTax          Decimal?  @db.Decimal
+  TotalFreightAT      Decimal?  @db.Decimal
+
+  @@schema("sales")
+}
+
+model order_delivery_detail {
+  Id           BigInt    @id
+  DeliveryId   BigInt?
+  DeliveryTime DateTime? @db.Timestamp(6)
+  ImageUrl     String?   @db.VarChar(255)
+  OrderId      BigInt?
+  ProductId    BigInt?
+  Quantity     Decimal?  @db.Decimal
+  UOM          String?   @db.VarChar(50)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  Note         String?
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_detail {
+  Id           BigInt    @id
+  OrderId      BigInt?
+  RefStockId   BigInt?
+  ProductId    BigInt?
+  Quantity     Decimal?  @db.Decimal
+  PriceBT      Decimal?  @db.Decimal
+  TotalBT      Decimal?  @db.Decimal
+  DiscountType String?   @db.VarChar(50)
+  DiscountId   BigInt?
+  DiscountBT   Decimal?  @db.Decimal
+  Tax          Decimal?  @db.Decimal
+  TotalAT      Decimal?  @db.Decimal
+  Note         String?
+  Status       String?   @default("PND") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_info {
+  Id           BigInt    @id
+  SettingKey   String?   @db.VarChar(200)
+  SettingValue String?
+  DataType     String?   @db.VarChar(50)
+  Description  String?   @db.VarChar(500)
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_payment {
+  Id                BigInt    @id
+  OrderId           BigInt?
+  PaymentMethod     String?   @db.VarChar(50)
+  PaymentType       String?   @db.VarChar(50)
+  ReceivedAccountId String?   @db.VarChar(100)
+  Amount            Decimal?  @db.Decimal
+  TransactionId     String?   @db.VarChar(100)
+  ReferenceCode     String?   @db.VarChar(100)
+  Currency          String?   @default("VND") @db.VarChar(10)
+  PaymentDate       DateTime? @db.Date
+  PayBy             String?   @db.VarChar(100)
+  Note              String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_return {
+  Id          BigInt    @id
+  CustomerId  BigInt?
+  EmployeeId  BigInt?
+  OrderId     BigInt?
+  ReturnDate  DateTime? @db.Date
+  Reason      String?
+  ReturnType  String?   @db.VarChar(50)
+  Note        String?
+  TotalRefund Decimal?  @db.Decimal
+  IsRestocked Boolean?  @default(true)
+  Status      String?   @default("PND") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_return_delivery {
+  Id                  BigInt    @id
+  OrderReturnId       BigInt?
+  DeliveryTime        DateTime? @db.Timestamp(6)
+  DeliveryBy          String?   @db.VarChar(100)
+  DeliveryServiceId   BigInt?
+  DeliveryServiceName String?   @db.VarChar(255)
+  IsInternal          Boolean?  @default(false)
+  DeliveryAddress     String?
+  DeliverContact      String?   @db.VarChar(255)
+  ContactPhone        String?   @db.VarChar(50)
+  DeliveryStatus      String?   @default("PND") @db.VarChar(5)
+  Note                String?
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_return_delivery_detail {
+  Id            BigInt    @id
+  DeliveryId    BigInt?
+  DeliveryTime  DateTime? @db.Timestamp(6)
+  ImageUrl      String?   @db.VarChar(255)
+  OrderReturnId BigInt?
+  ProductId     BigInt?
+  Quantity      Decimal?  @db.Decimal
+  UOM           String?   @db.VarChar(50)
+  Status        String?   @default("ACT") @db.VarChar(5)
+  Note          String?
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_return_detail {
+  Id           BigInt    @id
+  ReturnId     BigInt?
+  OrderId      BigInt?
+  ProductId    BigInt?
+  UOM          String?   @db.VarChar(50)
+  Quantity     Decimal?  @db.Decimal
+  RefundAmount Decimal?  @db.Decimal
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model order_return_payment {
+  Id                BigInt    @id
+  OrderReturnId     BigInt?
+  PaymentMethod     String?   @db.VarChar(50)
+  PaymentType       String?   @db.VarChar(50)
+  ReceivedAccountId String?   @db.VarChar(100)
+  Amount            Decimal?  @db.Decimal
+  TransactionId     String?   @db.VarChar(100)
+  ReferenceCode     String?   @db.VarChar(100)
+  Currency          String?   @default("VND") @db.VarChar(10)
+  PaymentDate       DateTime? @db.Date
+  PayBy             String?   @db.VarChar(100)
+  Note              String?
+  Status            String?   @default("ACT") @db.VarChar(5)
+  CreatedOn         DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy         String?   @db.VarChar(100)
+  ModifiedOn        DateTime? @db.Timestamp(6)
+  ModifiedBy        String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model orders {
+  Id             BigInt    @id
+  CustomerId     BigInt?
+  EmployeeId     BigInt?
+  OrderDate      DateTime? @db.Date
+  Channel        String?   @db.VarChar(50)
+  ShopId         BigInt?
+  Freight        Decimal?  @db.Decimal
+  SubtotalBT     Decimal?  @db.Decimal
+  DiscountBT     Decimal?  @db.Decimal
+  DiscountType   String?   @db.VarChar(50)
+  DiscountId     BigInt?
+  TotalTax       Decimal?  @db.Decimal
+  TotalAT        Decimal?  @db.Decimal
+  Currency       String?   @default("VND") @db.VarChar(10)
+  Note           String?
+  Status         String?   @default("PND") @db.VarChar(5)
+  ShippingStatus String?   @default("PND") @db.VarChar(5)
+  PaymentStatus  String?   @default("PND") @db.VarChar(5)
+  CreatedOn      DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy      String?   @db.VarChar(100)
+  ModifiedOn     DateTime? @db.Timestamp(6)
+  ModifiedBy     String?   @db.VarChar(100)
+  OrderCode      String?   @unique @db.VarChar(50)
+
+  @@schema("sales")
+}
+
+model pos {
+  Id         BigInt    @id
+  DeviceName String?   @db.VarChar(255)
+  DeviceCode String?   @unique @db.VarChar(50)
+  ShopId     BigInt?
+  EmployeeId BigInt?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  Note       String?
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model pos_session {
+  Id                  BigInt    @id
+  PosId               BigInt?
+  StartTime           DateTime? @db.Timestamp(6)
+  EndTime             DateTime? @db.Timestamp(6)
+  EmployeeId          BigInt?
+  OpeningCash         Decimal?  @db.Decimal
+  ActualClosingCash   Decimal?  @db.Decimal
+  ExpectedClosingCash Decimal?  @db.Decimal
+  CashDifference      Decimal?  @db.Decimal
+  CashDrop            Decimal?  @db.Decimal
+  CashDropTime        DateTime? @db.Timestamp(6)
+  CashDropNote        String?
+  CashDropBy          String?   @db.VarChar(100)
+  TotalCash           Decimal?  @db.Decimal
+  TotalCard           Decimal?  @db.Decimal
+  TotalQR             Decimal?  @db.Decimal
+  TotalOther          Decimal?  @db.Decimal
+  TotalSales          Decimal?  @db.Decimal
+  Note                String?
+  Status              String?   @default("ACT") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model pos_session_cashcount {
+  Id           BigInt    @id
+  SessionId    BigInt?
+  Denomination String?   @db.VarChar(50)
+  Count        Int?
+  TotalAmount  Decimal?  @db.Decimal
+  Note         String?
+  By           String?   @db.VarChar(100)
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model product_image {
+  Id           BigInt    @id
+  ProductId    BigInt?
+  ThumbnailUrl String?   @db.VarChar(255)
+  ImageUrl     String?   @db.VarChar(255)
+  OrderId      Int?      @default(0)
+  Note         String?
+  Status       String?   @default("ACT") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model product_info {
+  Id                 BigInt    @id
+  ProductId          BigInt?
+  Description        String?
+  Specifications     String?
+  Brand              String?   @db.VarChar(100)
+  Origin             String?   @db.VarChar(255)
+  StorageCondition   String?   @db.VarChar(255)
+  PreservationMethod String?   @db.VarChar(100)
+  Certification      String?   @db.VarChar(255)
+  Note               String?
+  Status             String?   @default("ACT") @db.VarChar(5)
+  CreatedOn          DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy          String?   @db.VarChar(100)
+  ModifiedOn         DateTime? @db.Timestamp(6)
+  ModifiedBy         String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model product_price {
+  Id          BigInt    @id
+  ProductId   BigInt?
+  AppliedOn   DateTime? @db.Date
+  UnitPriceBT Decimal?  @db.Decimal
+  TaxAmt      Decimal?  @db.Decimal
+  TaxRate     Decimal?  @db.Decimal
+  UnitPriceAT Decimal?  @db.Decimal
+  Currency    String?   @default("VND") @db.VarChar(10)
+  ApplyFor    String?   @db.VarChar(50)
+  Note        String?
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model product_variant {
+  Id         BigInt    @id
+  ProductId  BigInt?
+  Attribute  String?   @db.VarChar(100)
+  Value      String?   @db.VarChar(100)
+  Note       String?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model products {
+  Id                 BigInt    @id
+  ProductCode        String?   @db.VarChar(50)
+  ProductType        String?   @default("PRODUCT") @db.VarChar(50)
+  CategoryId         BigInt[]
+  ChildrenIds        BigInt[]
+  ChildrenQuantities Decimal[] @db.Decimal
+  PriceId            BigInt?
+  Name               String?   @db.VarChar(255)
+  Description        String?
+  SKU                String?   @unique(map: "products_sku_key") @db.VarChar(100)
+  Barcode            String?   @unique @db.VarChar(100)
+  UOM                String?   @db.VarChar(50)
+  Note               String?
+  Status             String?   @default("ACT") @db.VarChar(5)
+  CreatedOn          DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy          String?   @db.VarChar(100)
+  ModifiedOn         DateTime? @db.Timestamp(6)
+  ModifiedBy         String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model promotion_detail {
+  Id          BigInt    @id
+  PromotionId BigInt?
+  ProductId   BigInt?
+  Quantity    Decimal?  @db.Decimal
+  Price       Decimal?  @db.Decimal
+  IsProduct   Boolean?  @default(false)
+  Note        String?
+  Status      String?   @default("ACT") @db.VarChar(5)
+  CreatedOn   DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy   String?   @db.VarChar(100)
+  ModifiedOn  DateTime? @db.Timestamp(6)
+  ModifiedBy  String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model promotions {
+  Id                  BigInt    @id
+  Name                String?   @db.VarChar(255)
+  Description         String?
+  PromotionType       String?   @db.VarChar(50)
+  BenefitType         String?   @db.VarChar(50)
+  BenefitValue        Decimal?  @db.Decimal
+  SaleChannel         String?   @db.VarChar(50)
+  Conditions          String?
+  ValidFrom           DateTime? @db.Date
+  ValidTo             DateTime? @db.Date
+  MaxUsage            Int?
+  MaxUsagePerCustomer Int?
+  Note                String?
+  Status              String?   @default("PND") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model quotation_detail {
+  Id           BigInt    @id
+  QuotationId  BigInt?
+  ProductId    BigInt?
+  Quantity     Decimal?  @db.Decimal
+  PriceBT      Decimal?  @db.Decimal
+  TotalBT      Decimal?  @db.Decimal
+  DiscountType String?   @db.VarChar(50)
+  DiscountId   BigInt?
+  DiscountBT   Decimal?  @db.Decimal
+  Tax          Decimal?  @db.Decimal
+  TotalAT      Decimal?  @db.Decimal
+  Note         String?
+  Status       String?   @default("PND") @db.VarChar(5)
+  CreatedOn    DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy    String?   @db.VarChar(100)
+  ModifiedOn   DateTime? @db.Timestamp(6)
+  ModifiedBy   String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model quotations {
+  Id            BigInt    @id
+  CustomerId    BigInt?
+  QuotationDate DateTime? @db.Date
+  ExpiredDate   DateTime? @db.Date
+  EmployeeId    BigInt?
+  Channel       String?   @db.VarChar(50)
+  ShopId        BigInt?
+  Freight       Decimal?  @db.Decimal
+  SubtotalBT    Decimal?  @db.Decimal
+  DiscountBT    Decimal?  @db.Decimal
+  DiscountType  String?   @db.VarChar(50)
+  DiscountId    BigInt?
+  TotalAT       Decimal?  @db.Decimal
+  Currency      String?   @default("VND") @db.VarChar(10)
+  Note          String?
+  Status        String?   @default("PND") @db.VarChar(5)
+  CreatedOn     DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy     String?   @db.VarChar(100)
+  ModifiedOn    DateTime? @db.Timestamp(6)
+  ModifiedBy    String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model voucher_usage {
+  Id         BigInt    @id
+  VoucherId  BigInt?
+  CustomerId BigInt?
+  OrderId    BigInt?
+  UsageDate  DateTime? @db.Date
+  Note       String?
+  Status     String?   @default("ACT") @db.VarChar(5)
+  CreatedOn  DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy  String?   @db.VarChar(100)
+  ModifiedOn DateTime? @db.Timestamp(6)
+  ModifiedBy String?   @db.VarChar(100)
+
+  @@schema("sales")
+}
+
+model vouchers {
+  Id                  BigInt    @id
+  Code                String?   @unique @db.VarChar(50)
+  VoucherType         String?   @db.VarChar(50)
+  Description         String?
+  DiscountType        String?   @db.VarChar(50)
+  DiscountValue       Decimal?  @db.Decimal
+  MinOrderValue       Decimal?  @db.Decimal
+  ValidFrom           DateTime? @db.Date
+  ValidTo             DateTime? @db.Date
+  MaxUsage            Int?
+  ForCustomerId       BigInt[]
+  Note                String?
+  Status              String?   @default("PND") @db.VarChar(5)
+  CreatedOn           DateTime? @default(now()) @db.Timestamp(6)
+  CreatedBy           String?   @db.VarChar(100)
+  ModifiedOn          DateTime? @db.Timestamp(6)
+  ModifiedBy          String?   @db.VarChar(100)
+  CanApplyPromotionId BigInt[]
+
+  @@schema("sales")
+}

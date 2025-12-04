@@ -1,0 +1,7 @@
+{
+    "editor.renderWhitespace": "all",
+    "editor.detectIndentation": false,
+    "git.ignoreLimitWarning": true,
+    "workbench.tree.indent": 16,
+    "editor.formatOnSave": false
+}

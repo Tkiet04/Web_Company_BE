@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "auth": {
+      "invalidCredentials": "凭据无效。请检查您的电子邮件和密码。",
+      "notAuthorized": "未授权。需要一个有效的令牌。"
+    },
+    "user": {
+      "notFound": "未找到用户。"
+    }
+  },
+  "success": {
+    "user": {
+      "created": "用户创建成功。"
+    },
+    "auth": {
+      "login": "登录成功。"
+    }
+  }
+}
